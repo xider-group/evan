@@ -196,19 +196,6 @@ namespace evan
 
 		protected:
 		/**
-		 * @brief Get the directory the application may write user data to.
-		 *
-		 * The glue activity exposes its private files directory without JNI
-		 * (`ANativeActivity::internalDataPath`), so it is used as the writable
-		 * root of the pipeline cache. The files directory persists across
-		 * launches, which the system cache directory does not guarantee.
-		 *
-		 * @return The application files directory, or an empty path when the
-		 * activity does not provide one.
-		 */
-		std::filesystem::path getDefaultCacheRoot() const override;
-
-		/**
 		 * @brief Apply one `APP_CMD_*` command to the platform state.
 		 *
 		 * @param command The command received from the glue.
