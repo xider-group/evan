@@ -281,50 +281,26 @@ VkPresentModeKHR evan::WindowSwapchainImage::chooseSwapPresentMode(
 	this->getLogger().info()
 		<< "Choosing swap present mode for WindowSwapchainImage...";
 
-	const auto supports = [&availablePresentModes](VkPresentModeKHR mode) {
-		return std::find(availablePresentModes.begin(),
-						 availablePresentModes.end(), mode)
-			!= availablePresentModes.end();
-	};
-
-	const auto select = [this](VkPresentModeKHR mode) {
-		this->getLogger().info()
-			<< "Selected preferred swap present mode: " << mode;
-		return mode;
-	};
-
-	const auto selectFifo = [this, &select]() {
-		this->getLogger().info() << "Falling back to FIFO (vsync): the loop is "
-									"paced by presentation.";
-		return select(VK_PRESENT_MODE_FIFO_KHR);
-	};
-
 	// FIFO is the only mode Vulkan guarantees, and it is the default: the loop
 	// is paced by presentation and does not spin at unbounded frame rates now
 	// that the engine no longer sleeps to cap the frame rate by default.
 	// Mailbox/Immediate are opt-in through EVAN_PRESENT_MODE, for benchmarks
 	// that need the throughput ceiling rather than a paced frame rate.
 	const PresentModePreference preference = presentModePreference();
+	const VkPresentModeKHR presentMode =
+		selectPresentMode(availablePresentModes, preference);
 
-	if (preference == PresentModePreference::Fifo) {
-		return selectFifo();
+	if (presentMode == VK_PRESENT_MODE_FIFO_KHR
+		&& preference != PresentModePreference::Fifo) {
+		this->getLogger().warning()
+			<< "The requested present mode is not supported by this surface. "
+			   "Falling back to FIFO (vsync): the loop is paced by "
+			   "presentation.";
+	} else {
+		this->getLogger().info()
+			<< "Selected swap present mode: " << presentMode;
 	}
-
-	if ((preference == PresentModePreference::Mailbox
-		 || preference == PresentModePreference::Auto)
-		&& supports(VK_PRESENT_MODE_MAILBOX_KHR)) {
-		return select(VK_PRESENT_MODE_MAILBOX_KHR);
-	}
-
-	if ((preference == PresentModePreference::Immediate
-		 || preference == PresentModePreference::Auto)
-		&& supports(VK_PRESENT_MODE_IMMEDIATE_KHR)) {
-		return select(VK_PRESENT_MODE_IMMEDIATE_KHR);
-	}
-
-	this->getLogger().warning()
-		<< "The requested present mode is not supported by this surface.";
-	return selectFifo();
+	return presentMode;
 }
 
 VkExtent2D evan::WindowSwapchainImage::chooseSwapExtent(

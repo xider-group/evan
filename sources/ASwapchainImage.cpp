@@ -9,6 +9,8 @@
 
 #include "evan/DeviceContext.hpp"
 
+#include <algorithm>
+
 evan::ASwapchainImage::~ASwapchainImage()
 {
 }
@@ -41,6 +43,38 @@ VkFormat evan::ASwapchainImage::findSupportedFormat(
 	}
 
 	return VK_FORMAT_UNDEFINED;
+}
+
+VkPresentModeKHR evan::ASwapchainImage::selectPresentMode(
+	const std::vector<VkPresentModeKHR> &availablePresentModes,
+	PresentModePreference preference)
+{
+	const auto supports = [&availablePresentModes](VkPresentModeKHR mode) {
+		return std::find(availablePresentModes.begin(),
+						 availablePresentModes.end(), mode)
+			!= availablePresentModes.end();
+	};
+
+	if (preference == PresentModePreference::Mailbox
+		&& supports(VK_PRESENT_MODE_MAILBOX_KHR)) {
+		return VK_PRESENT_MODE_MAILBOX_KHR;
+	}
+	if (preference == PresentModePreference::Immediate
+		&& supports(VK_PRESENT_MODE_IMMEDIATE_KHR)) {
+		return VK_PRESENT_MODE_IMMEDIATE_KHR;
+	}
+	if (preference == PresentModePreference::Auto) {
+		if (supports(VK_PRESENT_MODE_MAILBOX_KHR)) {
+			return VK_PRESENT_MODE_MAILBOX_KHR;
+		}
+		if (supports(VK_PRESENT_MODE_IMMEDIATE_KHR)) {
+			return VK_PRESENT_MODE_IMMEDIATE_KHR;
+		}
+	}
+
+	// FIFO is the only mode Vulkan guarantees, so it is the safe fallback for
+	// FIFO itself and for any preference the surface cannot honour.
+	return VK_PRESENT_MODE_FIFO_KHR;
 }
 
 /////////////
