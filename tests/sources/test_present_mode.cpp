@@ -20,9 +20,12 @@
  SOFTWARE.
  */
 
+#include <evan/ASwapchainImage.hpp>
 #include <evan/EvanPlatform.hpp>
 
 #include <gtest/gtest.h>
+
+#include <vector>
 
 namespace xider::tests
 {
@@ -68,5 +71,79 @@ namespace xider::tests
 				  PresentModePreference::Fifo);
 		EXPECT_EQ(::presentModeFromValue("MAILBOX"),
 				  PresentModePreference::Fifo);
+	}
+
+	/**
+	 * @brief FIFO stays the pacing default even when uncapped modes exist.
+	 */
+	TEST(PresentModeTest, FifoPreferenceKeepsFifo)
+	{
+		const std::vector<VkPresentModeKHR> modes = {
+			VK_PRESENT_MODE_MAILBOX_KHR, VK_PRESENT_MODE_IMMEDIATE_KHR,
+			VK_PRESENT_MODE_FIFO_KHR
+		};
+
+		EXPECT_EQ(evan::ASwapchainImage::selectPresentMode(
+					  modes, PresentModePreference::Fifo),
+				  VK_PRESENT_MODE_FIFO_KHR);
+	}
+
+	/**
+	 * @brief Mailbox and Immediate are used only when the surface supports
+	 * them.
+	 */
+	TEST(PresentModeTest, UncappedPreferencesRequireSurfaceSupport)
+	{
+		const std::vector<VkPresentModeKHR> all = {
+			VK_PRESENT_MODE_FIFO_KHR, VK_PRESENT_MODE_MAILBOX_KHR,
+			VK_PRESENT_MODE_IMMEDIATE_KHR
+		};
+		const std::vector<VkPresentModeKHR> fifoOnly = {
+			VK_PRESENT_MODE_FIFO_KHR
+		};
+
+		EXPECT_EQ(evan::ASwapchainImage::selectPresentMode(
+					  all, PresentModePreference::Mailbox),
+				  VK_PRESENT_MODE_MAILBOX_KHR);
+		EXPECT_EQ(evan::ASwapchainImage::selectPresentMode(
+					  all, PresentModePreference::Immediate),
+				  VK_PRESENT_MODE_IMMEDIATE_KHR);
+		EXPECT_EQ(evan::ASwapchainImage::selectPresentMode(
+					  fifoOnly, PresentModePreference::Mailbox),
+				  VK_PRESENT_MODE_FIFO_KHR);
+		EXPECT_EQ(evan::ASwapchainImage::selectPresentMode(
+					  fifoOnly, PresentModePreference::Immediate),
+				  VK_PRESENT_MODE_FIFO_KHR);
+	}
+
+	/**
+	 * @brief Auto prefers Mailbox, then Immediate, then FIFO.
+	 */
+	TEST(PresentModeTest, AutoPrefersMailboxThenImmediateThenFifo)
+	{
+		const std::vector<VkPresentModeKHR> both = {
+			VK_PRESENT_MODE_FIFO_KHR, VK_PRESENT_MODE_IMMEDIATE_KHR,
+			VK_PRESENT_MODE_MAILBOX_KHR
+		};
+		const std::vector<VkPresentModeKHR> immediateOnly = {
+			VK_PRESENT_MODE_FIFO_KHR, VK_PRESENT_MODE_IMMEDIATE_KHR
+		};
+		const std::vector<VkPresentModeKHR> fifoOnly = {
+			VK_PRESENT_MODE_FIFO_KHR
+		};
+		const std::vector<VkPresentModeKHR> none;
+
+		EXPECT_EQ(evan::ASwapchainImage::selectPresentMode(
+					  both, PresentModePreference::Auto),
+				  VK_PRESENT_MODE_MAILBOX_KHR);
+		EXPECT_EQ(evan::ASwapchainImage::selectPresentMode(
+					  immediateOnly, PresentModePreference::Auto),
+				  VK_PRESENT_MODE_IMMEDIATE_KHR);
+		EXPECT_EQ(evan::ASwapchainImage::selectPresentMode(
+					  fifoOnly, PresentModePreference::Auto),
+				  VK_PRESENT_MODE_FIFO_KHR);
+		EXPECT_EQ(evan::ASwapchainImage::selectPresentMode(
+					  none, PresentModePreference::Auto),
+				  VK_PRESENT_MODE_FIFO_KHR);
 	}
 }	 // namespace xider::tests
