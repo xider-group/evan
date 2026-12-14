@@ -9,6 +9,7 @@
 
 #include <android_native_app_glue.h>
 
+#include <filesystem>
 #include <stdexcept>
 
 namespace
@@ -27,11 +28,32 @@ namespace
 		auto *app = static_cast<struct android_app *>(androidApp);
 		return app != nullptr ? app->window : nullptr;
 	}
+
+	/**
+	 * @brief Reads the writable files directory of a glue application.
+	 *
+	 * Used to seed the cache root of the base Android surface platform. The
+	 * files directory is exposed by the activity without JNI and persists
+	 * across launches, unlike the system cache directory.
+	 *
+	 * @param androidApp Pointer to an `android_app` (`void *`), possibly null.
+	 * @return The application files directory, or an empty path.
+	 */
+	std::filesystem::path cacheRootOf(void *androidApp)
+	{
+		const auto *app = static_cast<const struct android_app *>(androidApp);
+		if (app == nullptr || app->activity == nullptr
+			|| app->activity->internalDataPath == nullptr) {
+			return {};
+		}
+		return std::filesystem::path(app->activity->internalDataPath);
+	}
 }	 // namespace
 
 evan::AndroidNativePlatform::AndroidNativePlatform(
 	const AndroidPlatformData &platformData)
-	: AndroidSurfacePlatform(windowOf(platformData.androidApp))
+	: AndroidSurfacePlatform(windowOf(platformData.androidApp),
+							 cacheRootOf(platformData.androidApp))
 	, _platformData(platformData)
 {
 	struct android_app *app = application();

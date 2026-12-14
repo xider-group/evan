@@ -154,6 +154,10 @@ const std::vector<std::string> &
 	evan::InteractionProfile::getDefaultProfileCandidates()
 {
 	static const std::vector<std::string> candidates {
+		// Meta Quest Touch Plus (Quest 3). The promoted core 1.1 name comes
+		// first; the XR_META_touch_controller_plus spelling is kept for
+		// runtimes that only know the extension name.
+		"/interaction_profiles/meta/touch_plus_controller",
 		"/interaction_profiles/meta/touch_controller_plus",
 		"/interaction_profiles/oculus/touch_controller",
 		"/interaction_profiles/bytedance/pico4_controller",
