@@ -156,6 +156,16 @@ std::vector<std::shared_ptr<utility::event::Event>>
 // Protected Methods //
 ///////////////////////
 
+std::filesystem::path evan::AndroidNativePlatform::getCacheRoot() const
+{
+	const struct android_app *app = application();
+	if (app == nullptr || app->activity == nullptr
+		|| app->activity->internalDataPath == nullptr) {
+		return {};
+	}
+	return std::filesystem::path(app->activity->internalDataPath);
+}
+
 void evan::AndroidNativePlatform::handleAppCommand(std::int32_t command)
 {
 	struct android_app *app = application();
