@@ -39,6 +39,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   applies the `APP_CMD_*` lifecycle commands to its `AndroidAppState`, pumps
   the application looper from `pollEvents()` and links no OpenXR symbol.
   `AndroidSurfacePlatform` remains for applications that own their looper.
+- `AndroidNativePlatform::pollEvents()` now translates `android_app::inputQueue`
+  events: motion events become one `utility::event::PointerEvent` per pointer
+  (surface pixels, origin top-left), key events become
+  `utility::event::KeyboardEvent` (`Back` maps to `Escape`, the D-pad and Enter
+  keys map to their keyboard equivalents), and pressed pointers are cancelled
+  when the activity loses focus or is paused.
 
 ### Fixed
 
