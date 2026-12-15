@@ -161,6 +161,25 @@ namespace evan
 								VkFormatFeatureFlags features);
 
 		/**
+		 * @brief Chooses the present mode for a swapchain.
+		 *
+		 * The choice is a pure function of the modes the surface reports and
+		 * the requested preference, so it can be unit-tested without a Vulkan
+		 * device. `VK_PRESENT_MODE_FIFO_KHR` is the only mode Vulkan guarantees
+		 * and the default: the loop is paced by presentation. Mailbox and
+		 * Immediate are opt-in through `EVAN_PRESENT_MODE`; a preference the
+		 * surface cannot honour falls back to FIFO rather than selecting an
+		 * unsupported mode.
+		 *
+		 * @param availablePresentModes Present modes reported by the surface.
+		 * @param preference The requested present mode policy.
+		 * @return FIFO, or the requested uncapped mode when it is supported.
+		 */
+		static VkPresentModeKHR selectPresentMode(
+			const std::vector<VkPresentModeKHR> &availablePresentModes,
+			PresentModePreference preference);
+
+		/**
 		 * @brief Retrieves the Vulkan framebuffer associated with the swapchain
 		 * image at the specified index.
 		 *
