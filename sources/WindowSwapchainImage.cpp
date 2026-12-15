@@ -133,6 +133,8 @@ evan::WindowSwapchainImage::WindowSwapchainImage(
 		desktopColorAttachmentMode(msaaSamples);
 
 	this->createImages(backend.getDevice(), _swapchain);
+	this->createRenderFinishedSemaphores(backend.getDevice(),
+										 static_cast<uint32_t>(_images.size()));
 	this->createImageViews(backend);
 	if (colorAttachmentMode == ColorAttachmentMode::ResolveToSwapchain) {
 		this->createColorResources(backend, msaaSamples);
@@ -193,6 +195,10 @@ void evan::WindowSwapchainImage::cleanup()
 		}
 	}
 	_imageViews.clear();
+
+	this->getLogger().info()
+		<< "Destroying render-finished semaphores for WindowSwapchainImage...";
+	this->destroyRenderFinishedSemaphores(_device);
 
 	this->getLogger().info()
 		<< "Destroying swapchain for WindowSwapchainImage...";

@@ -357,12 +357,6 @@ namespace evan
 		std::vector<VkCommandBuffer> _commandBuffers;
 
 		/**
-		 * Per-swapchain semaphores signaled when rendering to a swapchain
-		 * image is finished and the image can be presented.
-		 */
-		std::vector<VkSemaphore> _renderFinished;
-
-		/**
 		 * Number of view/swapchain slots this frame allocated its per-frame
 		 * resources for (command buffers, semaphores and buffer slots).
 		 * Always in [1, MAX_SWAPCHAINS].
