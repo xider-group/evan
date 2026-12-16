@@ -21,6 +21,7 @@
 #include <map>
 #include <memory>
 #include <iostream>
+#include <numbers>
 
 namespace evan
 {
@@ -361,13 +362,29 @@ namespace evan
 		utility::math::Vector2F getViewportSize() const;
 
 		/**
+		 * @brief Default vertical field of view for window views, in radians.
+		 *
+		 * Sixty degrees matches the desktop window default so phone and
+		 * desktop framing stay consistent. Applications can override the
+		 * field of view on the view they receive from the swapchain context.
+		 */
+		static constexpr float kDefaultVerticalFovRadians =
+			std::numbers::pi_v<float> / 3.0f;
+
+		/**
 		 * @brief Updates a view's viewport size and perspective for a new
 		 * swapchain extent.
 		 *
-		 * The viewport size is set to the full extent (width, height). The
-		 * existing vertical field of view is preserved so the camera transform
-		 * survives swapchain recreation; when no field of view has been set yet
-		 * (vertical FOV is zero), a default of 90 degrees (pi/2) is applied.
+		 * The viewport size is set to the full extent (width, height) in
+		 * pixels with the origin at the top-left, matching the pixel space
+		 * used by `ViewF::viewPointToRay()` and by the touch coordinates of a
+		 * window surface (including Android surface pixels). The existing
+		 * vertical field of view is preserved so an application-chosen field
+		 * of view survives swapchain recreation; when no field of view has been
+		 * set yet (vertical FOV is zero), `kDefaultVerticalFovRadians` (60
+		 * degrees) is applied. The aspect ratio follows the new extent, falling
+		 * back to a square aspect ratio for degenerate extents. The camera pose
+		 * is left untouched so it stays owned by the application.
 		 *
 		 * @param view The view to update in place.
 		 * @param extent The new swapchain extent in pixels.

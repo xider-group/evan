@@ -32,7 +32,11 @@ namespace evan
 	 * polling their `ALooper` themselves and forward only lifecycle changes:
 	 * a new window through setNativeWindow(), and shutdown through
 	 * requestClose(). The swapchain detects window size changes through
-	 * getFramebufferExtent() and recreates itself.
+	 * getFramebufferExtent() and recreates itself. Its single view is sized
+	 * from the window framebuffer extent with a 60-degree vertical field of
+	 * view, and its viewport is in surface pixels with the origin at the
+	 * top-left, matching touch coordinates and
+	 * `utility::graphic::ViewF::viewPointToRay()`.
 	 *
 	 * Use AndroidNativePlatform instead when `android_native_app_glue` already
 	 * drives the application and the lifecycle commands should be applied by
@@ -113,8 +117,15 @@ namespace evan
 		/**
 		 * @brief Create the swapchain context for the native window.
 		 *
+		 * The context carries one view built from the window framebuffer
+		 * extent: a 60-degree vertical perspective with the aspect ratio of
+		 * the window, an identity camera pose left to the application, and a
+		 * viewport in surface pixels with the origin at the top-left, matching
+		 * the touch coordinates. The view is resized with the swapchain when
+		 * the window rotates, resizes or enters split-screen.
+		 *
 		 * @param deviceContext The device context of the created backend.
-		 * @return The created swapchain context with a default camera view.
+		 * @return The created swapchain context with a window-sized view.
 		 */
 		std::shared_ptr<ASwapchainContext> createSwapchainContext(
 			const DeviceContext &deviceContext) const override;
