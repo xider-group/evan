@@ -747,6 +747,9 @@ evan::Error evan::Renderer::drawFrame(const DeviceContext &deviceContext,
 
 		const std::size_t s = viewSet[renderableViews.front()].swapchainIndex;
 		auto &imageSet		= *swapchainContext._swapchainImages[s];
+		VkSemaphore renderFinished = waitOnImageAvailable
+			? imageSet.getRenderFinishedSemaphore(acquiredImage[s])
+			: VK_NULL_HANDLE;
 
 		std::vector<utility::graphic::ViewF> &views = _drawScratch->views;
 		views.clear();
@@ -786,7 +789,7 @@ evan::Error evan::Renderer::drawFrame(const DeviceContext &deviceContext,
 		submitInfo.pCommandBuffers		= &frame._commandBuffers[0];
 		submitInfo.signalSemaphoreCount = waitOnImageAvailable ? 1u : 0u;
 		submitInfo.pSignalSemaphores =
-			waitOnImageAvailable ? &frame._renderFinished[s] : nullptr;
+			waitOnImageAvailable ? &renderFinished : nullptr;
 
 		VkResult submitResult;
 		{
@@ -807,7 +810,10 @@ evan::Error evan::Renderer::drawFrame(const DeviceContext &deviceContext,
 			const ViewSet::View &view = viewSet[v];
 			const std::size_t s		  = view.swapchainIndex;
 
-			auto &imageSet = *swapchainContext._swapchainImages[s];
+			auto &imageSet			   = *swapchainContext._swapchainImages[s];
+			VkSemaphore renderFinished = waitOnImageAvailable
+				? imageSet.getRenderFinishedSemaphore(acquiredImage[s])
+				: VK_NULL_HANDLE;
 
 			{
 				evan::ScopedTimer timer = _stats.timer(_stats.updateUniform);
@@ -842,7 +848,7 @@ evan::Error evan::Renderer::drawFrame(const DeviceContext &deviceContext,
 			submitInfo.pCommandBuffers		= &frame._commandBuffers[i];
 			submitInfo.signalSemaphoreCount = waitOnImageAvailable ? 1u : 0u;
 			submitInfo.pSignalSemaphores =
-				waitOnImageAvailable ? &frame._renderFinished[s] : nullptr;
+				waitOnImageAvailable ? &renderFinished : nullptr;
 
 			// Only the final view carries the in-flight fence (see the step 3
 			// comment above and viewOwnsInFlightFence()).
@@ -892,13 +898,18 @@ evan::Error evan::Renderer::drawFrame(const DeviceContext &deviceContext,
 	{
 		evan::ScopedTimer presentTimer = _stats.timer(_stats.present);
 		for (std::size_t s = 0; s < swapchainCount; ++s) {
+			auto &imageSet			   = *swapchainContext._swapchainImages[s];
+			VkSemaphore renderFinished = waitOnImageAvailable
+				? imageSet.getRenderFinishedSemaphore(acquiredImage[s])
+				: VK_NULL_HANDLE;
+
 			VkPresentInfoKHR presentInfo {};
 			presentInfo.sType			   = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
 			presentInfo.waitSemaphoreCount = waitOnImageAvailable ? 1u : 0u;
 			presentInfo.pWaitSemaphores =
-				waitOnImageAvailable ? &frame._renderFinished[s] : nullptr;
+				waitOnImageAvailable ? &renderFinished : nullptr;
 
-			swapchainContext._swapchainImages[s]->fillPresentInfo(presentInfo);
+			imageSet.fillPresentInfo(presentInfo);
 			presentInfo.pImageIndices = &acquiredImage[s];
 
 			Error presentError = deviceContext.getDeviceBackend()->processFrame(

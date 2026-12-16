@@ -96,6 +96,41 @@ uint32_t evan::ASwapchainImage::getFramebufferCount() const
 	return static_cast<uint32_t>(_framebuffers.size());
 }
 
+VkSemaphore
+	evan::ASwapchainImage::getRenderFinishedSemaphore(uint32_t imageIndex) const
+{
+	return _renderFinishedSemaphores[imageIndex];
+}
+
+void evan::ASwapchainImage::createRenderFinishedSemaphores(VkDevice device,
+														   uint32_t imageCount)
+{
+	VkSemaphoreCreateInfo semaphoreInfo {};
+	semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+
+	_renderFinishedSemaphores.resize(imageCount, VK_NULL_HANDLE);
+	for (uint32_t i = 0; i < imageCount; ++i) {
+		if (vkCreateSemaphore(device, &semaphoreInfo, nullptr,
+							  &_renderFinishedSemaphores[i])
+			!= VK_SUCCESS) {
+			this->getLogger().error()
+				<< "Failed to create render-finished semaphore " << i << "!";
+			this->destroyRenderFinishedSemaphores(device);
+			return;
+		}
+	}
+}
+
+void evan::ASwapchainImage::destroyRenderFinishedSemaphores(VkDevice device)
+{
+	for (auto semaphore: _renderFinishedSemaphores) {
+		if (semaphore != VK_NULL_HANDLE) {
+			vkDestroySemaphore(device, semaphore, nullptr);
+		}
+	}
+	_renderFinishedSemaphores.clear();
+}
+
 ///////////////////////
 // Protected methods //
 ///////////////////////
