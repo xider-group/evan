@@ -39,6 +39,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   applies the `APP_CMD_*` lifecycle commands to its `AndroidAppState`, pumps
   the application looper from `pollEvents()` and links no OpenXR symbol.
   `AndroidSurfacePlatform` remains for applications that own their looper.
+- Window views (GLFW and Android surface): the single `ViewF` is built from
+  the window framebuffer extent with a 60-degree vertical field of view and an
+  identity camera pose left to the application. Swapchain recreation on
+  rotation, resize or split-screen updates the viewport and aspect ratio while
+  preserving the pose and field of view, and the viewport stays in surface
+  pixels matching `ViewF::viewPointToRay()` and touch coordinates.
 
 ### Fixed
 
