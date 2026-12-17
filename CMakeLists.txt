@@ -271,6 +271,14 @@ if(NOT BUILD_DOCS_ONLY)
         )
     endif()
 
+    # Shared Android sources
+    if(BUILD_FOR_ANDROID)
+        target_sources(${PROJECT_NAME}
+            PRIVATE
+                ${EVAN_SOURCES_ANDROID}
+        )
+    endif()
+
     # GLFW fetch
     if(BUILD_FOR_GLFW)
         message(STATUS "Building with GLFW support")
