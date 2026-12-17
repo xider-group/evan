@@ -305,6 +305,11 @@ flowchart LR
 - Provide a manual test checklist (logcat/`adb`) to run on a Quest.
 - **Accept:** documented manual test matrix: AR on, AR off, rapid toggle,
   resume-with-AR, runtime-without-passthrough (graceful unsupported).
+- **As built:** `examples/xr-android` toggles AR with controller **B** and
+  `examples/base` with key **B**, both only through `Engine::setAREnabled()`.
+  The backend logs `OpenXR frame end: layers=... passthrough=... blend=...` on
+  the first frame and on every composition change. The checklist lives in
+  `docs/AR_MANUAL_TEST.md`.
 
 ---
 

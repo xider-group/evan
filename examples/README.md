@@ -153,7 +153,8 @@ path.
 The smallest complete application: it creates the platform, builds a unit cube
 in local space, places it in front of the camera with
 `Engine::setObjectTransform`, and runs the update/render/poll loop. Read this
-one first.
+one first. Press **B** to call `Engine::setAREnabled()`: desktop builds refuse
+it with `Error::Unsupported` (see `docs/AR_MANUAL_TEST.md`).
 
 ```sh
 ./build/examples/base/base
@@ -262,7 +263,9 @@ cmake --build build-openxr --target xr-linux -j
 
 A full Android (Gradle/NDK) OpenXR application. It uses `AndroidXrPlatform`
 with the native-app-glue lifecycle handling and drives the engine loop. It is
-built with Gradle, not the workspace CMake.
+built with Gradle, not the workspace CMake. Press **B** on the right controller
+to request AR through `Engine::setAREnabled()` (AR-107, see
+`docs/AR_MANUAL_TEST.md`).
 
 ```sh
 cd examples/xr-android

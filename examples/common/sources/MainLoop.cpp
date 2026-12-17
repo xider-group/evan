@@ -22,18 +22,20 @@
 
 #include "evan_examples/Platform.hpp"
 
+#include <utility/event/event.hpp>
+
 #ifdef EVAN_HAS_DEBUG_RENDERER
 	#include <memory>
-
-	#include <utility/event/event.hpp>
 
 	#include <evan/DebugRenderer.hpp>
 #endif
 
 namespace evan::examples
 {
-	void runMainLoop(evan::Engine &engine, evan::IPlatform &platform,
-					 std::size_t maxFrames)
+	void runMainLoop(
+		evan::Engine &engine, evan::IPlatform &platform, std::size_t maxFrames,
+		const std::function<void(std::shared_ptr<utility::event::Event> &)>
+			&onEvent)
 	{
 		std::size_t frame = 0;
 
@@ -43,9 +45,20 @@ namespace evan::examples
 		evan::DebugRenderer debugRenderer(engine);
 
 		engine.setEventCallback(
-			[&debugRenderer](std::shared_ptr<utility::event::Event> &event) {
+			[&debugRenderer, &onEvent](
+				std::shared_ptr<utility::event::Event> &event) {
 				debugRenderer.onEvent(event);
+				if (onEvent) {
+					onEvent(event);
+				}
 			});
+#else
+		if (onEvent) {
+			engine.setEventCallback(
+				[&onEvent](std::shared_ptr<utility::event::Event> &event) {
+					onEvent(event);
+				});
+		}
 #endif
 
 		while (!platform.shouldClose()) {

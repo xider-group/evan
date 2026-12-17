@@ -41,6 +41,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   applies the `APP_CMD_*` lifecycle commands to its `AndroidAppState`, pumps
   the application looper from `pollEvents()` and links no OpenXR symbol.
   `AndroidSurfacePlatform` remains for applications that own their looper.
+- AR-107 on-device validation harness: the `xr-android` sample toggles AR with
+  controller **B** and `examples/base` with key **B**, both calling only the
+  public `Engine::setAREnabled()` API. The OpenXR backend logs the active
+  composition (`OpenXR frame end: layers=... passthrough=... blend=...`) on the
+  first frame and on every change, and `docs/AR_MANUAL_TEST.md` provides the
+  manual test matrix.
 
 ### Fixed
 

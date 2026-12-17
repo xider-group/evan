@@ -37,6 +37,10 @@
 #include <evan/Engine.hpp>
 #include <iostream>
 
+#include <utility/event/hand_button_event.hpp>
+#include <utility/logging/default_logger.hpp>
+#include <utility/logging/loggable.hpp>
+
 #include <utility/graphic/color.hpp>
 #include <utility/graphic/mesh.hpp>
 #include <utility/graphic/primitive.hpp>
@@ -48,6 +52,52 @@
 
 namespace
 {
+	/**
+	 * @brief Name of an AR toggle result for the harness log.
+	 * @param error Result of Engine::setAREnabled().
+	 * @return A short readable name.
+	 */
+	const char *errorName(evan::Error error)
+	{
+		switch (error) {
+			case evan::Error::Ok:
+				return "Ok";
+			case evan::Error::NotReady:
+				return "NotReady";
+			case evan::Error::Unsupported:
+				return "Unsupported";
+			default:
+				return "Error";
+		}
+	}
+
+	/**
+	 * @brief Logs the AR support line and the AR toggle results.
+	 *
+	 * Uses the utility logger so the lines reach logcat under the process tag.
+	 */
+	class HarnessLog:
+		protected utility::logging::Loggable<HarnessLog,
+											 utility::logging::DefaultLogger>
+	{
+		public:
+		void arSupport(bool supported)
+		{
+			this->getLogger().info()
+				<< "AR harness: press B on the right controller to call "
+				   "Engine::setAREnabled(). AR supported: "
+				<< (supported ? "yes" : "no");
+		}
+
+		void arToggle(bool requested, evan::Error result)
+		{
+			this->getLogger().info()
+				<< "AR harness: Engine::setAREnabled("
+				<< (requested ? "true" : "false")
+				<< ") -> " << errorName(result);
+		}
+	};
+
 	/**
 	 * @brief Builds a plain white cube placed in front of the viewer.
 	 * @return A mesh for the cube, with vertices already in world space.
@@ -134,11 +184,37 @@ void android_main(struct android_app *android_app)
 
 #ifdef EVAN_HAS_DEBUG_RENDERER
 	evan::DebugRenderer debugRenderer(engine);
+#endif
 
+	// On-device AR validation harness (AR-107): the input only triggers the
+	// public engine API, it never drives passthrough directly.
+	HarnessLog harnessLog;
+	harnessLog.arSupport(engine.isARSupported());
+
+	const auto onEvent = [&engine, &harnessLog](
+							 std::shared_ptr<utility::event::Event> &event) {
+		const auto buttonEvent =
+			std::dynamic_pointer_cast<utility::event::HandButtonEvent>(event);
+		if (!buttonEvent || !buttonEvent->isButtonPressed()
+			|| buttonEvent->getButton()
+				!= utility::event::HandButtonEvent::Button::B) {
+			return;
+		}
+
+		const bool requested		 = !engine.isAREnabled();
+		const evan::Error result = engine.setAREnabled(requested);
+		harnessLog.arToggle(requested, result);
+	};
+
+#ifdef EVAN_HAS_DEBUG_RENDERER
 	engine.setEventCallback(
-		[&debugRenderer](std::shared_ptr<utility::event::Event> &event) {
+		[&debugRenderer, &onEvent](
+			std::shared_ptr<utility::event::Event> &event) {
 			debugRenderer.onEvent(event);
+			onEvent(event);
 		});
+#else
+	engine.setEventCallback(onEvent);
 #endif
 
 	std::shared_ptr<utility::graphic::Primitive> cubePrimitive =

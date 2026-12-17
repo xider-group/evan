@@ -24,12 +24,14 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 
 #include "evan/Engine.hpp"
 #include "evan/IPlatform.hpp"
 
+#include <utility/event/event.hpp>
 #include <utility/ressource_provider.hpp>
 #include <utility/system_io/default_system_io.hpp>
 
@@ -99,7 +101,13 @@ namespace evan::examples
 	 * @param platform Platform that reports whether the window is still open.
 	 * @param maxFrames Frames to run before returning; 0 runs until the
 	 * platform asks to close.
+	 * @param onEvent Optional handler called for every polled event, after the
+	 * debug renderer saw it. Examples use it for their own input bindings
+	 * without taking over the event callback.
 	 */
-	void runMainLoop(evan::Engine &engine, evan::IPlatform &platform,
-					 std::size_t maxFrames = 0);
+	void runMainLoop(
+		evan::Engine &engine, evan::IPlatform &platform,
+		std::size_t maxFrames = 0,
+		const std::function<void(std::shared_ptr<utility::event::Event> &)>
+			&onEvent = {});
 }	 // namespace evan::examples
