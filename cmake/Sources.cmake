@@ -62,6 +62,11 @@ set(EVAN_SOURCES_OPENXR_ANDROID
     sources/openxr/platform/AndroidXrPlatform.cpp
 )
 
+# Shared Android sources (BUILD_FOR_ANDROID), independent of the backend.
+set(EVAN_SOURCES_ANDROID
+    sources/android/AndroidCacheDirectory.cpp
+)
+
 # Windowed backends share the Vulkan device and swapchain implementation. Each
 # backend adds its own platform class and input handling on top of it.
 set(EVAN_SOURCES_WINDOW_SURFACE

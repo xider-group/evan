@@ -36,6 +36,7 @@ set(TEST_SOURCES
     sources/test_instance_transforms.cpp
     sources/test_multiview.cpp
     sources/test_object_registry.cpp
+    sources/test_android_cache_directory.cpp
 )
 
 if(BUILD_DEBUG_RENDERER)
@@ -58,6 +59,7 @@ add_executable(test_${PROJECT_NAME} ${TEST_SOURCES})
 # Configure include directories
 target_include_directories(test_${PROJECT_NAME} PRIVATE
     ${TEST_HEADERS_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../sources/android
 )
 
 # Link libraries
