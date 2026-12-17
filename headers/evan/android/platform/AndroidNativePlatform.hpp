@@ -9,12 +9,17 @@
 
 #include "evan/android/AndroidSurfacePlatform.hpp"
 
+#include <utility/event/pointer_event.hpp>
+
+#include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <map>
 #include <memory>
 #include <vector>
 
 struct android_app;
+struct AInputEvent;
 struct AInputQueue;
 
 namespace evan
@@ -26,9 +31,9 @@ namespace evan
 	 * `APP_CMD_INIT_WINDOW`, and turns the `android_app` lifecycle commands
 	 * into state the engine can read. Compared to AndroidSurfacePlatform,
 	 * which leaves the application looper to the host, this platform owns the
-	 * glue callback: it installs `android_app::onAppCmd`, takes
-	 * `android_app::userData` for itself and pumps the application looper from
-	 * pollEvents().
+	 * glue callbacks: it installs `android_app::onAppCmd` and
+	 * `android_app::onInputEvent`, takes `android_app::userData` for itself and
+	 * pumps the application looper from pollEvents().
 	 *
 	 * The platform references no OpenXR symbol, so a windowed Android build
 	 * never pulls `libopenxr_loader.so` in.
@@ -44,8 +49,17 @@ namespace evan
 	 * `ALooper_pollOnce`; the commands still reach the platform, because it
 	 * owns `android_app::onAppCmd`.
 	 *
-	 * @note Not thread-safe: `android_app` delivers its commands on the thread
-	 * that runs `android_main()`, so pump the looper from that thread.
+	 * Motion events from `android_app::inputQueue` become one
+	 * `utility::event::PointerEvent` per pointer, in surface pixels with the
+	 * origin at the top-left; key events become
+	 * `utility::event::KeyboardEvent` (`Back` maps to `Escape`, and the D-pad
+	 * and Enter keys map to their keyboard equivalents). Pressed pointers are
+	 * cancelled when the activity loses focus or is paused, and `pollEvents()`
+	 * returns every event in the order the input queue delivered it.
+	 *
+	 * @note Not thread-safe: `android_app` delivers its commands and input
+	 * events on the thread that runs `android_main()`, so pump the looper from
+	 * that thread.
 	 */
 	class AndroidNativePlatform: public AndroidSurfacePlatform
 	{
@@ -101,7 +115,7 @@ namespace evan
 			 * @brief Input queue currently attached to the activity.
 			 *
 			 * Null before `APP_CMD_INPUT_CHANGED` and after the queue is
-			 * detached. No event is translated from it yet.
+			 * detached. `pollEvents()` translates its motion and key events.
 			 */
 			AInputQueue *_inputQueue = nullptr;
 #endif
@@ -130,11 +144,12 @@ namespace evan
 		/**
 		 * @brief Constructs the platform around a glue application structure.
 		 *
-		 * Installs the platform as `android_app::onAppCmd` and
-		 * `android_app::userData`, and adopts the window the activity already
-		 * has (usually none before `APP_CMD_INIT_WINDOW`). Overwriting
-		 * `userData` is what lets the glue hand the commands back to the
-		 * platform, so the application must not use it for anything else.
+		 * Installs the platform as `android_app::onAppCmd`,
+		 * `android_app::onInputEvent` and `android_app::userData`, and adopts
+		 * the window the activity already has (usually none before
+		 * `APP_CMD_INIT_WINDOW`). Overwriting `userData` is what lets the glue
+		 * hand the commands and input events back to the platform, so the
+		 * application must not use it for anything else.
 		 *
 		 * @param platformData The Android data of the running application.
 		 *
@@ -177,14 +192,17 @@ namespace evan
 		 *
 		 * Drives `android_native_app_glue`: lifecycle commands update
 		 * `_appState` and the native window of the platform, and the glue
-		 * drains the input queue. While the activity is not resumed, or has no
-		 * window to present to, the call blocks until the next event, which
-		 * keeps a backgrounded or window-less application from spinning or
-		 * presenting to a destroyed surface; otherwise it returns immediately.
+		 * drains the input queue. Motion events are translated into one
+		 * `PointerEvent` per pointer (surface pixels, origin top-left) and key
+		 * events into `KeyboardEvent`. While the activity is not resumed, or
+		 * has no window to present to, the call blocks until the next event,
+		 * which keeps a backgrounded or window-less application from spinning
+		 * or presenting to a destroyed surface; otherwise it returns
+		 * immediately.
 		 *
 		 * @param deviceBackend Unused.
-		 * @return An empty event list: touch and key translation is not part
-		 * of this platform yet.
+		 * @return The events translated since the previous call, in the order
+		 * they arrived.
 		 */
 		std::vector<std::shared_ptr<utility::event::Event>>
 			pollEvents(ADeviceBackend &deviceBackend) override;
@@ -217,12 +235,92 @@ namespace evan
 
 		private:
 		/**
+		 * @brief Pointer state kept to cancel gestures on focus loss.
+		 */
+		struct ActivePointer {
+			/**
+			 * @brief Device kind that produced the pointer.
+			 */
+			utility::event::PointerEvent::Kind kind {
+				utility::event::PointerEvent::Kind::Unknown
+			};
+
+			/**
+			 * @brief Last known position in surface pixels.
+			 */
+			utility::event::PointerEvent::SurfacePosition position { 0.0f,
+																	 0.0f };
+		};
+
+		/**
 		 * @brief Glue callback installed as `android_app::onAppCmd`.
 		 *
 		 * @param app The glue application structure.
 		 * @param command The command received from the glue.
 		 */
 		static void onAppCommand(struct android_app *app, std::int32_t command);
+
+		/**
+		 * @brief Glue callback installed as `android_app::onInputEvent`.
+		 *
+		 * The glue drains `android_app::inputQueue`, pre-dispatches each
+		 * event and finishes it after this callback returns.
+		 *
+		 * @param app The glue application structure.
+		 * @param event The input event received from the queue.
+		 * @return 1 when the event was translated or consumed, 0 otherwise.
+		 */
+		static std::int32_t onInputEvent(struct android_app *app,
+										 AInputEvent *event);
+
+		/**
+		 * @brief Translate one Android input event into engine events.
+		 *
+		 * @param event The input event to translate.
+		 * @return True when the event was translated or consumed.
+		 */
+		bool handleInputEvent(const AInputEvent *event);
+
+		/**
+		 * @brief Translate a motion event into one PointerEvent per pointer.
+		 *
+		 * A move event yields one event for every pointer it reports; down and
+		 * up events yield one event for the pointer that changed. Cancel emits
+		 * one cancel per pressed pointer. Hover and non-contact actions are
+		 * ignored because Android has no hover.
+		 *
+		 * @param event The motion event to translate.
+		 * @return True when the event was consumed.
+		 */
+		bool handleMotionEvent(const AInputEvent *event);
+
+		/**
+		 * @brief Translate a key event into a KeyboardEvent.
+		 *
+		 * @param event The key event to translate.
+		 * @return True when the key was mapped and translated.
+		 */
+		bool handleKeyEvent(const AInputEvent *event);
+
+		/**
+		 * @brief Append the PointerEvent for one pointer of a motion event.
+		 *
+		 * @param event The motion event.
+		 * @param index Pointer index inside the event.
+		 * @param phase Phase to emit for that pointer.
+		 * @param timestamp Event timestamp in milliseconds.
+		 */
+		void appendPointerEvent(const AInputEvent *event, std::size_t index,
+								utility::event::PointerEvent::Phase phase,
+								std::uint64_t timestamp);
+
+		/**
+		 * @brief Emit one Cancel event per currently pressed pointer.
+		 *
+		 * @param timestamp Timestamp to stamp the cancel events with, in
+		 * milliseconds.
+		 */
+		void cancelActivePointers(std::uint64_t timestamp);
 
 		/**
 		 * @brief The glue application structure, if any.
@@ -235,5 +333,16 @@ namespace evan
 		 * @brief Android data the platform was created from.
 		 */
 		AndroidPlatformData _platformData {};
+
+		/**
+		 * @brief Currently pressed pointers, keyed by pointer id.
+		 */
+		std::map<utility::event::PointerEvent::PointerId, ActivePointer>
+			_activePointers;
+
+		/**
+		 * @brief Events translated since the last pollEvents() call.
+		 */
+		std::vector<std::shared_ptr<utility::event::Event>> _pendingEvents;
 	};
 }	 // namespace evan
