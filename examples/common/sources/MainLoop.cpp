@@ -45,8 +45,8 @@ namespace evan::examples
 		evan::DebugRenderer debugRenderer(engine);
 
 		engine.setEventCallback(
-			[&debugRenderer, &onEvent](
-				std::shared_ptr<utility::event::Event> &event) {
+			[&debugRenderer,
+			 &onEvent](std::shared_ptr<utility::event::Event> &event) {
 				debugRenderer.onEvent(event);
 				if (onEvent) {
 					onEvent(event);

@@ -91,10 +91,9 @@ namespace
 
 		void arToggle(bool requested, evan::Error result)
 		{
-			this->getLogger().info()
-				<< "AR harness: Engine::setAREnabled("
-				<< (requested ? "true" : "false")
-				<< ") -> " << errorName(result);
+			this->getLogger().info() << "AR harness: Engine::setAREnabled("
+									 << (requested ? "true" : "false")
+									 << ") -> " << errorName(result);
 		}
 	};
 
@@ -201,18 +200,17 @@ void android_main(struct android_app *android_app)
 			return;
 		}
 
-		const bool requested		 = !engine.isAREnabled();
+		const bool requested	 = !engine.isAREnabled();
 		const evan::Error result = engine.setAREnabled(requested);
 		harnessLog.arToggle(requested, result);
 	};
 
 #ifdef EVAN_HAS_DEBUG_RENDERER
-	engine.setEventCallback(
-		[&debugRenderer, &onEvent](
-			std::shared_ptr<utility::event::Event> &event) {
-			debugRenderer.onEvent(event);
-			onEvent(event);
-		});
+	engine.setEventCallback([&debugRenderer, &onEvent](
+								std::shared_ptr<utility::event::Event> &event) {
+		debugRenderer.onEvent(event);
+		onEvent(event);
+	});
 #else
 	engine.setEventCallback(onEvent);
 #endif

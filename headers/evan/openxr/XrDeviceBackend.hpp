@@ -858,8 +858,29 @@ namespace evan
 		 * layer count, passthrough state or blend mode changes (AR-107).
 		 */
 		bool _compositionLogged = false;
+
+		/**
+		 * @brief Last logged composition state.
+		 *
+		 * Used to detect changes in the composition state and log them only
+		 * when they differ from the previous frame.
+		 */
 		uint32_t _loggedLayerCount = 0;
+
+		/**
+		 * @brief Last logged passthrough state.
+		 *
+		 * Used to detect changes in the passthrough state and log them only
+		 * when they differ from the previous frame.
+		 */
 		bool _loggedPassthrough = false;
+
+		/**
+		 * @brief Last logged environment blend mode.
+		 *
+		 * Used to detect changes in the environment blend mode and log them
+		 * only when they differ from the previous frame.
+		 */
 		XrEnvironmentBlendMode _loggedBlendMode =
 			XR_ENVIRONMENT_BLEND_MODE_OPAQUE;
 	};

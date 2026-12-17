@@ -153,12 +153,11 @@ int main(void)
 				return;
 			}
 
-			const bool requested = !engine.isAREnabled();
+			const bool requested	 = !engine.isAREnabled();
 			const evan::Error result = engine.setAREnabled(requested);
-			std::cout
-				<< "AR toggle requested through Engine::setAREnabled("
-				<< (requested ? "true" : "false")
-				<< "): " << errorName(result) << '\n';
+			std::cout << "AR toggle requested through Engine::setAREnabled("
+					  << (requested ? "true" : "false")
+					  << "): " << errorName(result) << '\n';
 		});
 	return 0;
 }

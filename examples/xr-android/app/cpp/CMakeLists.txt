@@ -66,7 +66,7 @@ FetchContent_MakeAvailable(utility)
 
 FetchContent_Declare(evan
     GIT_REPOSITORY https://github.com/etib-corp/evan.git
-    GIT_TAG main
+    GIT_TAG 72-feat-ar-107-on-device-validation-harness-engine-api-ar-toggle-sample
     GIT_SHALLOW TRUE
     GIT_PROGRESS TRUE
 )
