@@ -850,5 +850,17 @@ namespace evan
 		 * ARLifecycle::nextStep().
 		 */
 		ARLifecycle _arLifecycle;
+
+		/**
+		 * @brief Composition last logged by submitFrame().
+		 *
+		 * The frame-end log is emitted on the first frame and whenever the
+		 * layer count, passthrough state or blend mode changes (AR-107).
+		 */
+		bool _compositionLogged = false;
+		uint32_t _loggedLayerCount = 0;
+		bool _loggedPassthrough = false;
+		XrEnvironmentBlendMode _loggedBlendMode =
+			XR_ENVIRONMENT_BLEND_MODE_OPAQUE;
 	};
 }	 // namespace evan
