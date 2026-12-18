@@ -106,6 +106,15 @@ namespace evan
 		bool enableArExtensions = false;
 
 		/**
+		 * @brief Whether hand tracking is enabled.
+		 *
+		 * Disabled by default because some runtimes require explicit user
+		 * consent to enable hand tracking. When enabled, the runtime may
+		 * reject the request and hand tracking will not be available.
+		 */
+		bool enableHandTracking = false;
+
+		/**
 		 * @brief AR features whose extensions should be requested.
 		 *
 		 * Only used when enableArExtensions is true. Unsupported extensions are
