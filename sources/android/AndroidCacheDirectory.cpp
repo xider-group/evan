@@ -5,7 +5,7 @@
 ** AndroidCacheDirectory
 */
 
-#include "AndroidCacheDirectory.hpp"
+#include "evan/android/AndroidCacheDirectory.hpp"
 
 #ifdef __ANDROID__
 	#include <jni.h>

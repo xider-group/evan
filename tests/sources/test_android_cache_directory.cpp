@@ -20,7 +20,7 @@
  SOFTWARE.
  */
 
-#include <AndroidCacheDirectory.hpp>
+#include "evan/android/AndroidCacheDirectory.hpp"
 
 #include <gtest/gtest.h>
 

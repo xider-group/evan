@@ -7,7 +7,7 @@
 
 #include "evan/android/platform/AndroidNativePlatform.hpp"
 
-#include "../AndroidCacheDirectory.hpp"
+#include "evan/android/AndroidCacheDirectory.hpp"
 
 #include <android/input.h>
 #include <android_native_app_glue.h>

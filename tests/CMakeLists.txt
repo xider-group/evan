@@ -59,7 +59,6 @@ add_executable(test_${PROJECT_NAME} ${TEST_SOURCES})
 # Configure include directories
 target_include_directories(test_${PROJECT_NAME} PRIVATE
     ${TEST_HEADERS_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/../sources/android
 )
 
 # Link libraries
