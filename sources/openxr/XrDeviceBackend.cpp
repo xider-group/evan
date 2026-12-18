@@ -268,6 +268,23 @@ evan::Error evan::XrDeviceBackend::submitFrame(
 	frameEndInfo.layerCount			  = static_cast<uint32_t>(layers.size());
 	frameEndInfo.layers = layers.empty() ? nullptr : layers.data();
 
+	// Log the composition state only when it changes, to avoid spamming the
+	// logs.
+	const bool passthroughRunning = isAREnabled();
+	if (!_compositionLogged || _loggedLayerCount != frameEndInfo.layerCount
+		|| _loggedPassthrough != passthroughRunning
+		|| _loggedBlendMode != frameEndInfo.environmentBlendMode) {
+		this->getLogger().info()
+			<< "OpenXR frame end: layers=" << frameEndInfo.layerCount
+			<< " passthrough=" << (passthroughRunning ? "on" : "off")
+			<< " blend="
+			<< environmentBlendModeToString(frameEndInfo.environmentBlendMode);
+		_compositionLogged = true;
+		_loggedLayerCount  = frameEndInfo.layerCount;
+		_loggedPassthrough = passthroughRunning;
+		_loggedBlendMode   = frameEndInfo.environmentBlendMode;
+	}
+
 	const XrResult result = xrEndFrame(_session, &frameEndInfo);
 	if (result != XR_SUCCESS) {
 		this->getLogger().error() << "Failed to end OpenXR frame: " << result;
