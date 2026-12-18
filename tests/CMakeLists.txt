@@ -20,6 +20,7 @@ set(TEST_SOURCES
     sources/test_ar_lifecycle.cpp
     sources/test_environment_blend_mode.cpp
     sources/test_hand_tracker.cpp
+    sources/test_hand_pose_parity.cpp
     sources/test_xr_instance_functions.cpp
     sources/test_frustum.cpp
     sources/test_geometry_cache.cpp
