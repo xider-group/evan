@@ -233,7 +233,40 @@ namespace evan
 		 */
 		uint32_t getFramebufferCount() const;
 
+		/**
+		 * @brief Retrieves the render-finished semaphore for a swapchain
+		 * image.
+		 *
+		 * One semaphore is kept per swapchain image. The renderer signals it
+		 * when rendering into that image completes and the presentation
+		 * engine waits on it. The semaphore is only reused once the same
+		 * image has been acquired again, which guarantees that the previous
+		 * presentation operation is no longer waiting on it.
+		 *
+		 * @param imageIndex Index of the swapchain image.
+		 * @return The render-finished semaphore for the image.
+		 */
+		VkSemaphore getRenderFinishedSemaphore(uint32_t imageIndex) const;
+
 		protected:
+		/**
+		 * @brief Creates the per-image render-finished semaphores.
+		 *
+		 * @param device The Vulkan logical device that creates the
+		 * semaphores.
+		 * @param imageCount Number of swapchain images.
+		 */
+		void createRenderFinishedSemaphores(VkDevice device,
+											uint32_t imageCount);
+
+		/**
+		 * @brief Destroys the per-image render-finished semaphores.
+		 *
+		 * @param device The Vulkan logical device that created the
+		 * semaphores.
+		 */
+		void destroyRenderFinishedSemaphores(VkDevice device);
+
 		/**
 		 * @brief Creates image views for the swapchain images.
 		 *
@@ -454,5 +487,13 @@ namespace evan
 		 * should be stored.
 		 */
 		std::vector<VkFramebuffer> _framebuffers;
+
+		/**
+		 * Render-finished semaphores, one per swapchain image. Indexing them
+		 * by image index instead of frame slot ensures a semaphore is not
+		 * signaled again while the presentation of its previous frame may
+		 * still be pending.
+		 */
+		std::vector<VkSemaphore> _renderFinishedSemaphores;
 	};
 }	 // namespace evan

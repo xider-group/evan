@@ -114,17 +114,11 @@ void evan::Frame::cleanup()
 			vkDestroySemaphore(device, semaphore, nullptr);
 		}
 	}
-	for (auto semaphore: _renderFinished) {
-		if (semaphore != VK_NULL_HANDLE) {
-			vkDestroySemaphore(device, semaphore, nullptr);
-		}
-	}
 	if (_inFlight != VK_NULL_HANDLE) {
 		vkDestroyFence(device, _inFlight, nullptr);
 		_inFlight = VK_NULL_HANDLE;
 	}
 	_imageAvailable.clear();
-	_renderFinished.clear();
 
 	if (_timestampQueryPool != VK_NULL_HANDLE) {
 		vkDestroyQueryPool(device, _timestampQueryPool, nullptr);
@@ -291,15 +285,11 @@ void evan::Frame::createSyncObjects(VkDevice device)
 	fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
 	_imageAvailable.resize(_perFrameSlotCount);
-	_renderFinished.resize(_perFrameSlotCount);
 
 	for (std::size_t i = 0; i < _perFrameSlotCount; ++i) {
 		if (vkCreateSemaphore(device, &semaphoreInfo, nullptr,
 							  &_imageAvailable[i])
-				!= VK_SUCCESS
-			|| vkCreateSemaphore(device, &semaphoreInfo, nullptr,
-								 &_renderFinished[i])
-				!= VK_SUCCESS) {
+			!= VK_SUCCESS) {
 			this->getLogger().error()
 				<< "Failed to create synchronization objects for frame!";
 			return;
