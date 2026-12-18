@@ -74,6 +74,12 @@ std::vector<std::shared_ptr<utility::event::Event>>
 	return events;
 }
 
+const evan::XrHandsMotionActions &
+	evan::XrManageActions::getHandsMotionActions() const noexcept
+{
+	return *_handsMotionActions;
+}
+
 void evan::XrManageActions::createActionSet(XrDeviceBackend &deviceBackend)
 {
 	this->getLogger().info() << "Creating main action set for XrManageActions";

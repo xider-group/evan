@@ -10,13 +10,17 @@
 #include "evan/EvanPlatform.hpp"
 
 #include "evan/openxr/InteractionProfile.hpp"
+#include "evan/openxr/XrHandTracker.hpp"
 
+#include <utility/event/hand_event.hpp>
 #include <utility/event/hand_motion_event.hpp>
 
 #include <utility/logging/loggable.hpp>
 #include <utility/logging/default_logger.hpp>
 
 #include <openxr/openxr.h>
+
+#include <optional>
 
 namespace evan
 {
@@ -84,6 +88,50 @@ namespace evan
 		 */
 		std::vector<std::shared_ptr<utility::event::Event>>
 			getEvents(XrDeviceBackend &deviceBackend);
+
+		/**
+		 * @brief Source of the hand pose produced by the last getEvents().
+		 */
+		enum class PoseSource {
+			None,		  /**< No hand pose was produced. */
+			Controller,	  /**< Controller aim/grip action spaces. */
+			HandTracking, /**< Derived from XR_EXT_hand_tracking joints. */
+		};
+
+		/**
+		 * @brief Derives an aim pose from hand joints.
+		 *
+		 * Origin is the palm joint; forward is the normalized direction from
+		 * the palm to the middle finger proximal joint. Falls back to the palm
+		 * orientation when that direction is degenerate.
+		 *
+		 * @param hand Hand state from the joint tracker.
+		 * @return The aim pose, or std::nullopt when the hand is inactive or
+		 * the palm/middle joints are not tracked.
+		 */
+		[[nodiscard]] static std::optional<utility::graphic::PoseF>
+			deriveAimPose(const XrHandTracker::HandState &hand);
+
+		/**
+		 * @brief Derives a grip pose from hand joints.
+		 *
+		 * The grip pose is the palm joint pose.
+		 *
+		 * @param hand Hand state from the joint tracker.
+		 * @return The grip pose, or std::nullopt when the hand is inactive or
+		 * the palm joint is not tracked.
+		 */
+		[[nodiscard]] static std::optional<utility::graphic::PoseF>
+			deriveGripPose(const XrHandTracker::HandState &hand);
+
+		/**
+		 * @brief Pose source of one hand after the last getEvents().
+		 *
+		 * @param hand Hand to query.
+		 * @return Controller, HandTracking, or None when no pose was produced.
+		 */
+		[[nodiscard]] PoseSource getPoseSource(
+			utility::event::HandEvent::HandType hand) const noexcept;
 
 		/** @brief The XrAction handle for hand aim tracking.
 		 *
@@ -155,6 +203,19 @@ namespace evan
 		 * gestures.
 		 */
 		std::shared_ptr<utility::event::HandMotionEvent> _rightHandEvent;
+
+		/**
+		 * @brief Pose source of each hand for the last getEvents().
+		 */
+		PoseSource _leftPoseSource	= PoseSource::None;
+		PoseSource _rightPoseSource = PoseSource::None;
+
+		/**
+		 * @brief Pose sources last reported in the log.
+		 */
+		PoseSource _loggedLeftPoseSource  = PoseSource::None;
+		PoseSource _loggedRightPoseSource = PoseSource::None;
+		bool _poseSourcesLogged			  = false;
 
 		private:
 		/** @brief Creates the hand motion actions based on the provided action

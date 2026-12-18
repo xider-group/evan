@@ -90,6 +90,14 @@ namespace evan
 			pollActions(XrDeviceBackend &deviceBackend);
 
 		/**
+		 * @brief The hand motion subsystem for reading pose sources.
+		 *
+		 * @return The hand motion actions, never null after construction.
+		 */
+		[[nodiscard]] const XrHandsMotionActions &
+			getHandsMotionActions() const noexcept;
+
+		/**
 		 * @brief The primary OpenXR action set for the application.
 		 *
 		 * Contains and groups all OpenXR actions managed by `XrManageActions`.
