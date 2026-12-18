@@ -189,6 +189,27 @@ but destroying a target manually while a material still samples it is not;
 `guillaume`'s `Image` widget still takes a file path, so displaying a target
 there needs a change in `etib-corp/guillaume`.
 
+## Window Views and Touch Mapping
+
+The GLFW and Android window backends share `WindowSwapchainContext` and expose
+exactly one view in their `ViewSet`. That view is sized from the framebuffer
+extent: `ASwapchainContext::updateViewForExtent()` sets the viewport to the
+full extent in pixels and builds the perspective with
+`ViewF::setPerspective(verticalFov, width / height)`. The default vertical
+field of view is 60 degrees (`kDefaultVerticalFovRadians`), matching desktop
+and phone framing; the camera pose starts at identity and stays owned by the
+application.
+
+When the window rotates, resizes or enters split-screen, the swapchain is
+recreated and the view is updated for the new extent. The application's pose
+and any chosen field of view are preserved across that update, only the
+viewport and aspect ratio follow the window.
+
+The viewport uses surface pixels with the origin at the top-left, so
+`Engine::getView().viewPointToRay()` consumes the same coordinates that touch
+input delivers (see the Android `PointerEvent` surface position). Points outside
+the extent are rejected instead of producing an off-screen ray.
+
 ## Stereo Rendering (Multiview)
 
 When the device and the OpenXR runtime allow it, both eyes are rendered in one
