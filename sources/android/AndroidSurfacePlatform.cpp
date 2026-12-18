@@ -91,6 +91,9 @@ std::shared_ptr<evan::ASwapchainContext>
 	VkExtent2D extent { static_cast<uint32_t>(viewportSize.x),
 						static_cast<uint32_t>(viewportSize.y) };
 
+	// One view sized from the window framebuffer: the default perspective and
+	// identity pose leave camera control to the application. The viewport is in
+	// surface pixels with the origin at the top-left, matching touch input.
 	utility::graphic::ViewF view;
 	ASwapchainContext::updateViewForExtent(view, extent);
 	view.setClippingPlanes(1.0f, 4000.0f);

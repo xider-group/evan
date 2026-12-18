@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2026.5.3] - 2026-12-17
 
+## [2026.5.4] - 2026-12-18
+
 ## [Unreleased]
 
 ### Added
@@ -48,6 +50,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   OpenXR backend logs the active composition (`OpenXR frame end: layers=...
   passthrough=... blend=...`) on the first frame and on every change, and
   `docs/AR_MANUAL_TEST.md` provides the manual test matrix.
+- Window views (GLFW and Android surface): the single `ViewF` is built from
+  the window framebuffer extent with a 60-degree vertical field of view and an
+  identity camera pose left to the application. Swapchain recreation on
+  rotation, resize or split-screen updates the viewport and aspect ratio while
+  preserving the pose and field of view, and the viewport stays in surface
+  pixels matching `ViewF::viewPointToRay()` and touch coordinates.
 - `AndroidNativePlatform::pollEvents()` now translates `android_app::inputQueue`
   events: motion events become one `utility::event::PointerEvent` per pointer
   (surface pixels, origin top-left), key events become

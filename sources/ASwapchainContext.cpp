@@ -8,7 +8,6 @@
 #include "evan/ASwapchainContext.hpp"
 
 #include <cstdint>
-#include <numbers>
 
 void evan::ASwapchainContext::createRenderPass(
 	const std::shared_ptr<ADeviceBackend> &deviceBackend,
@@ -400,10 +399,11 @@ void evan::ASwapchainContext::updateViewForExtent(utility::graphic::ViewF &view,
 
 	auto verticalFov = view.getVerticalFovRadians();
 	if (verticalFov <= 0.0f) {
-		verticalFov = std::numbers::pi_v<float> * 0.5f;
+		verticalFov = kDefaultVerticalFovRadians;
 	}
 
-	const float aspectRatio = height > 0.0f ? width / height : 1.0f;
+	const float aspectRatio =
+		width > 0.0f && height > 0.0f ? width / height : 1.0f;
 	view.setPerspective(verticalFov, aspectRatio);
 }
 
