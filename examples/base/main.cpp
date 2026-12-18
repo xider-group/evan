@@ -28,15 +28,10 @@
  * builds a mesh, hands it to the engine and runs the update/render/poll loop.
  * The same source builds on Linux, macOS and Windows; the platform class is
  * selected by `examples/common`.
- *
- * Pressing B calls the public `Engine::setAREnabled()` API. Desktop builds
- * always refuse it with `Error::Unsupported`, which is the desktop gate of the
- * AR validation matrix (docs/AR_MANUAL_TEST.md, AR-107).
  */
 
 #include <cstddef>
 #include <cstdint>
-#include <iostream>
 #include <memory>
 #include <vector>
 
@@ -46,8 +41,6 @@
 
 #include <evan/Engine.hpp>
 
-#include <utility/event/keyboard_event.hpp>
-
 #include <utility/graphic/color.hpp>
 #include <utility/graphic/mesh.hpp>
 #include <utility/graphic/primitive.hpp>
@@ -55,25 +48,6 @@
 
 namespace
 {
-	/**
-	 * @brief Name of an AR toggle result for the sample output.
-	 * @param error Result of Engine::setAREnabled().
-	 * @return A short readable name.
-	 */
-	const char *errorName(evan::Error error)
-	{
-		switch (error) {
-			case evan::Error::Ok:
-				return "Ok";
-			case evan::Error::NotReady:
-				return "NotReady";
-			case evan::Error::Unsupported:
-				return "Unsupported";
-			default:
-				return "Error";
-		}
-	}
-
 	/**
 	 * @brief Builds a plain white cube centered on the origin.
 	 *
@@ -138,26 +112,6 @@ int main(void)
 		objectID,
 		glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -2.5f)));
 
-	std::cout << "Press B to request AR through Engine::setAREnabled(). "
-			  << "AR supported: " << (engine.isARSupported() ? "yes" : "no")
-			  << '\n';
-
-	evan::examples::runMainLoop(
-		engine, *platform, 0,
-		[&engine](std::shared_ptr<utility::event::Event> &event) {
-			const auto keyEvent =
-				std::dynamic_pointer_cast<utility::event::KeyboardEvent>(event);
-			if (!keyEvent || !keyEvent->getIsDownEvent()
-				|| keyEvent->getKeycode()
-					!= utility::event::KeyboardEvent::KeyCode::B) {
-				return;
-			}
-
-			const bool requested	 = !engine.isAREnabled();
-			const evan::Error result = engine.setAREnabled(requested);
-			std::cout << "AR toggle requested through Engine::setAREnabled("
-					  << (requested ? "true" : "false")
-					  << "): " << errorName(result) << '\n';
-		});
+	evan::examples::runMainLoop(engine, *platform);
 	return 0;
 }

@@ -71,10 +71,10 @@ The matrix is driven by what the codebase actually supports:
 
 AR is only testable on a headset. The on-device checklist, the sample inputs
 and the log lines to look for are documented in
-[`AR_MANUAL_TEST.md`](AR_MANUAL_TEST.md) (AR-107). The samples exercise the
-public `Engine::setAREnabled()` API only, and the backend logs the active
-composition (`OpenXR frame end: layers=... passthrough=... blend=...`) on the
-first frame and on every composition change.
+[`AR_MANUAL_TEST.md`](AR_MANUAL_TEST.md) (AR-107). The `xr-android` sample
+exercises the public `Engine::setAREnabled()` API only, and the backend logs
+the active composition (`OpenXR frame end: layers=... passthrough=... blend=...`)
+on the first frame and on every composition change.
 
 ## Coverage
 

@@ -153,8 +153,7 @@ path.
 The smallest complete application: it creates the platform, builds a unit cube
 in local space, places it in front of the camera with
 `Engine::setObjectTransform`, and runs the update/render/poll loop. Read this
-one first. Press **B** to call `Engine::setAREnabled()`: desktop builds refuse
-it with `Error::Unsupported` (see `docs/AR_MANUAL_TEST.md`).
+one first.
 
 ```sh
 ./build/examples/base/base
