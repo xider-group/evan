@@ -874,10 +874,18 @@ namespace evan
 		std::unique_ptr<XrHandTracker> _handTracker;
 
 		/**
-		 * @brief Hand activity last logged by preprocessFrame().
+		 * @brief Whether the first hand activity log has been emitted.
 		 */
 		bool _handTrackingLogged = false;
+
+		/**
+		 * @brief Whether the left hand was active at the last log.
+		 */
 		bool _loggedLeftHandActive = false;
+
+		/**
+		 * @brief Whether the right hand was active at the last log.
+		 */
 		bool _loggedRightHandActive = false;
 
 		/**
