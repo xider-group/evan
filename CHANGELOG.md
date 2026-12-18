@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2026.5.4] - 2026-12-18
 
+## [2026.5.5] - 2026-12-18
+
+## [2026.5.6] - 2026-12-18
+
 ## [Unreleased]
 
 ### Added
@@ -50,6 +54,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   time, started and stopped with the OpenXR session. Hand tracking can be
   requested without AR through `OpenXrOptions::enableHandTracking`, and the
   backend logs `Hand tracking: left=... right=...` when hand activity changes.
+- AR-107 on-device validation harness: the `xr-android` sample toggles AR with
+  controller **B**, calling only the public `Engine::setAREnabled()` API. The
+  OpenXR backend logs the active composition (`OpenXR frame end: layers=...
+  passthrough=... blend=...`) on the first frame and on every change, and
+  `docs/AR_MANUAL_TEST.md` provides the manual test matrix.
 - Window views (GLFW and Android surface): the single `ViewF` is built from
   the window framebuffer extent with a 60-degree vertical field of view and an
   identity camera pose left to the application. Swapchain recreation on

@@ -5,7 +5,7 @@ if(POLICY CMP0077)
 endif()
 
 project(evan
-    VERSION 2026.5.4
+    VERSION 2026.5.6
     DESCRIPTION "Evan"
     HOMEPAGE_URL "https://etib-corp.github.io/evan"
     LANGUAGES CXX
@@ -268,6 +268,14 @@ if(NOT BUILD_DOCS_ONLY)
         target_link_libraries(${PROJECT_NAME}
             PUBLIC
                 OpenXR::openxr_loader
+        )
+    endif()
+
+    # Shared Android sources
+    if(BUILD_FOR_ANDROID)
+        target_sources(${PROJECT_NAME}
+            PRIVATE
+                ${EVAN_SOURCES_ANDROID}
         )
     endif()
 
