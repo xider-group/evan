@@ -335,6 +335,13 @@ flowchart LR
   (`XrHandsMotionActions`, `HandMotionEvent`) so applications see one consistent
   hand API whether driven by controllers or bare hands.
 - **Accept:** existing `hand_motion_event` consumers work with bare hands.
+- **As built:** when the controller aim action is not active and the hand
+  tracker is running, `XrHandsMotionActions` derives the aim pose (palm origin,
+  palm -> middle proximal forward) and the grip pose (palm) from the hand
+  joints and emits the same `HandMotionEvent`. The controller path is unchanged
+  and takes priority. `getPoseSource()` and the `Hand pose source: ...` log make
+  the active source observable. Hand joints are sampled in the backend
+  reference space so hand and controller poses share the same frame.
 
 ### AR-203 — Hand occlusion meshes
 - `XR_FB_hand_tracking_mesh` (or modern equivalent): fetch the hand mesh per

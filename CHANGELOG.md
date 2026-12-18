@@ -52,10 +52,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the application looper from `pollEvents()` and links no OpenXR symbol.
   `AndroidSurfacePlatform` remains for applications that own their looper.
 - AR-201: `XrHandTracker` subsystem (`XR_EXT_hand_tracking`) exposing per-joint
-  pose and radius in LOCAL space, sampled each frame at the predicted display
-  time, started and stopped with the OpenXR session. Hand tracking can be
-  requested without AR through `OpenXrOptions::enableHandTracking`, and the
-  backend logs `Hand tracking: left=... right=...` when hand activity changes.
+  pose and radius in the backend reference space, sampled each frame at the
+  predicted display time, started and stopped with the OpenXR session. Hand
+  tracking can be requested without AR through `OpenXrOptions::enableHandTracking`,
+  and the backend logs `Hand tracking: left=... right=...` when hand activity
+  changes.
+- AR-202: `XrHandsMotionActions` now derives aim/grip poses from the hand joints
+  when controllers are not the active input source, so `HandMotionEvent`
+  consumers work with bare hands. The pose source is readable through
+  `XrHandsMotionActions::getPoseSource()` and logged as
+  `Hand pose source: left=... right=...` when it changes.
 - AR-107 on-device validation harness: the `xr-android` sample toggles AR with
   controller **B**, calling only the public `Engine::setAREnabled()` API. The
   OpenXR backend logs the active composition (`OpenXR frame end: layers=...
