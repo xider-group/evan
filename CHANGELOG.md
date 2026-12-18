@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2026.5.2] - 2026-12-16
 
+## [2026.5.3] - 2026-12-17
+
 ## [Unreleased]
 
 ### Added
@@ -46,6 +48,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   OpenXR backend logs the active composition (`OpenXR frame end: layers=...
   passthrough=... blend=...`) on the first frame and on every change, and
   `docs/AR_MANUAL_TEST.md` provides the manual test matrix.
+- `AndroidNativePlatform::pollEvents()` now translates `android_app::inputQueue`
+  events: motion events become one `utility::event::PointerEvent` per pointer
+  (surface pixels, origin top-left), key events become
+  `utility::event::KeyboardEvent` (`Back` maps to `Escape`, the D-pad and Enter
+  keys map to their keyboard equivalents), and pressed pointers are cancelled
+  when the activity loses focus or is paused.
 
 ### Fixed
 
