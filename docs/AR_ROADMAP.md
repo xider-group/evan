@@ -318,6 +318,12 @@ flowchart LR
   fall back to today's controller/hand *action* poses.
 - **Accept:** joint data flows each frame while AR is on; no regression when the
   device has no hand tracking.
+- **As built:** hand tracking is independent of AR: it follows the session
+  lifecycle (`onSessionBegan` / `onSessionStopping` / `onSessionEnded`) and is
+  requested through the separate `OpenXrOptions::enableHandTracking` option.
+  The backend owns a single always-created `XrHandTracker` and samples the
+  joints in `preprocessFrame()`, logging `Hand tracking: left=... right=...`
+  when hand activity changes.
 
 ### AR-202 — Hand aim/grip pose parity
 - Bridge joint tracking into the existing action/pose path
