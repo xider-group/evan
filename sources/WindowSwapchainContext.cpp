@@ -99,10 +99,12 @@ void evan::WindowSwapchainContext::recreateSwapchain(
 	this->getLogger().info()
 		<< "Updating view for the new swapchain extent while preserving the "
 		   "camera transform...";
-	auto view = this->getViewSet()[0].view;
-	ASwapchainContext::updateViewForExtent(view,
-										   newSwapchainImage->getExtent());
-	this->getViewSet().setView(0, view);
+	if (!_viewSet.empty()) {
+		auto view = _viewSet[0].view;
+		ASwapchainContext::updateViewForExtent(view,
+											   newSwapchainImage->getExtent());
+		_viewSet.setView(0, view);
+	}
 
 	_lastFramebufferExtent = _platform->getFramebufferExtent();
 }

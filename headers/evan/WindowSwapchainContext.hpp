@@ -92,14 +92,11 @@ namespace evan
 		/**
 		 * @brief Recreates the swapchain and associated resources.
 		 *
-		 * This function is responsible for recreating the swapchain and any
-		 * associated resources when the swapchain becomes out of date or needs
-		 * to be recreated due to changes in the window size or other factors.
-		 * It takes a reference to the DeviceContext instance, which provides
-		 * access to Vulkan resources and synchronization mechanisms. Implement
-		 * this function to ensure that the swapchain is properly recreated and
-		 * that all necessary resources are reinitialized for rendering
-		 * operations.
+		 * Recreates the swapchain when it becomes out of date or needs to be
+		 * recreated due to a window resize, rotation or split-screen change.
+		 * The view is resized for the new framebuffer extent (viewport in
+		 * surface pixels and aspect ratio from the extent) while its camera
+		 * pose and vertical field of view are preserved.
 		 *
 		 * @param deviceContext A reference to the DeviceContext instance that
 		 * provides access to Vulkan resources and synchronization mechanisms.
