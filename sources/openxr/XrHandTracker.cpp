@@ -119,10 +119,10 @@ evan::Error evan::XrHandTracker::sample(XrTime displayTime)
 			XR_TYPE_HAND_JOINTS_LOCATE_INFO_EXT
 		};
 		locateInfo.baseSpace = _localSpace;
-		locateInfo.time = displayTime;
+		locateInfo.time		 = displayTime;
 
 		XrHandJointLocationsEXT joints { XR_TYPE_HAND_JOINT_LOCATIONS_EXT };
-		joints.jointCount= XR_HAND_JOINT_COUNT_EXT;
+		joints.jointCount	  = XR_HAND_JOINT_COUNT_EXT;
 		joints.jointLocations = locations.data();
 
 		const XrResult result =
@@ -163,25 +163,25 @@ evan::XrHandTracker::HandState evan::XrHandTracker::mapJointLocations(
 		return state;
 	}
 
-	state.active = locations.isActive == XR_TRUE;
+	state.active		 = locations.isActive == XR_TRUE;
 	const uint32_t count = std::min(
 		locations.jointCount, static_cast<uint32_t>(XR_HAND_JOINT_COUNT_EXT));
 
 	for (uint32_t i = 0; i < count; ++i) {
 		const XrHandJointLocationEXT &src = locations.jointLocations[i];
-		Joint &dst = state.joints[i];
+		Joint &dst						  = state.joints[i];
 		const bool valid =
 			(src.locationFlags & XR_SPACE_LOCATION_POSITION_VALID_BIT) != 0
 			&& (src.locationFlags & XR_SPACE_LOCATION_ORIENTATION_VALID_BIT)
 				!= 0;
 		dst.tracked = valid;
-		dst.radius = src.radius;
+		dst.radius	= src.radius;
 		if (!valid) {
 			continue;
 		}
 		dst.pose = utility::graphic::PoseF(
-			utility::graphic::PositionF(src.pose.position.x, src.pose.position.y,
-										src.pose.position.z),
+			utility::graphic::PositionF(
+				src.pose.position.x, src.pose.position.y, src.pose.position.z),
 			utility::graphic::OrientationF(
 				src.pose.orientation.x, src.pose.orientation.y,
 				src.pose.orientation.z, src.pose.orientation.w));

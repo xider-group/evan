@@ -37,10 +37,10 @@ namespace xider::tests
 										 XrSpaceLocationFlags flags)
 		{
 			XrHandJointLocationEXT joint {};
-			joint.locationFlags = flags;
-			joint.pose.position = { x, y, z };
+			joint.locationFlags	   = flags;
+			joint.pose.position	   = { x, y, z };
 			joint.pose.orientation = { 0.0f, 0.0f, 0.0f, 1.0f };
-			joint.radius = radius;
+			joint.radius		   = radius;
 			return joint;
 		}
 	}	 // namespace
@@ -48,18 +48,16 @@ namespace xider::tests
 	TEST(HandTrackerTest, MapsPoseAndRadius)
 	{
 		std::array<XrHandJointLocationEXT, XR_HAND_JOINT_COUNT_EXT> raw {};
-		raw[0] = makeJoint(
-			1.0f, 2.0f, -3.0f, 0.02f,
-			XR_SPACE_LOCATION_POSITION_VALID_BIT
-				| XR_SPACE_LOCATION_ORIENTATION_VALID_BIT);
-		raw[1] = makeJoint(
-			-0.5f, 0.25f, 0.75f, 0.01f,
-			XR_SPACE_LOCATION_POSITION_VALID_BIT
-				| XR_SPACE_LOCATION_ORIENTATION_VALID_BIT);
+		raw[0] = makeJoint(1.0f, 2.0f, -3.0f, 0.02f,
+						   XR_SPACE_LOCATION_POSITION_VALID_BIT
+							   | XR_SPACE_LOCATION_ORIENTATION_VALID_BIT);
+		raw[1] = makeJoint(-0.5f, 0.25f, 0.75f, 0.01f,
+						   XR_SPACE_LOCATION_POSITION_VALID_BIT
+							   | XR_SPACE_LOCATION_ORIENTATION_VALID_BIT);
 
 		XrHandJointLocationsEXT locations { XR_TYPE_HAND_JOINT_LOCATIONS_EXT };
-		locations.isActive = XR_TRUE;
-		locations.jointCount = XR_HAND_JOINT_COUNT_EXT;
+		locations.isActive		 = XR_TRUE;
+		locations.jointCount	 = XR_HAND_JOINT_COUNT_EXT;
 		locations.jointLocations = raw.data();
 
 		const auto state = evan::XrHandTracker::mapJointLocations(locations);
@@ -84,8 +82,8 @@ namespace xider::tests
 						   XR_SPACE_LOCATION_ORIENTATION_VALID_BIT);
 
 		XrHandJointLocationsEXT locations { XR_TYPE_HAND_JOINT_LOCATIONS_EXT };
-		locations.isActive = XR_TRUE;
-		locations.jointCount = XR_HAND_JOINT_COUNT_EXT;
+		locations.isActive		 = XR_TRUE;
+		locations.jointCount	 = XR_HAND_JOINT_COUNT_EXT;
 		locations.jointLocations = raw.data();
 
 		const auto state = evan::XrHandTracker::mapJointLocations(locations);
@@ -98,8 +96,8 @@ namespace xider::tests
 	{
 		std::array<XrHandJointLocationEXT, XR_HAND_JOINT_COUNT_EXT> raw {};
 		XrHandJointLocationsEXT locations { XR_TYPE_HAND_JOINT_LOCATIONS_EXT };
-		locations.isActive = XR_FALSE;
-		locations.jointCount = XR_HAND_JOINT_COUNT_EXT;
+		locations.isActive		 = XR_FALSE;
+		locations.jointCount	 = XR_HAND_JOINT_COUNT_EXT;
 		locations.jointLocations = raw.data();
 
 		const auto state = evan::XrHandTracker::mapJointLocations(locations);
@@ -117,8 +115,8 @@ namespace xider::tests
 		raw[2] = makeJoint(3.0f, 0.0f, 0.0f, 0.02f, validFlags);
 
 		XrHandJointLocationsEXT locations { XR_TYPE_HAND_JOINT_LOCATIONS_EXT };
-		locations.isActive = XR_TRUE;
-		locations.jointCount = 2;
+		locations.isActive		 = XR_TRUE;
+		locations.jointCount	 = 2;
 		locations.jointLocations = raw.data();
 
 		const auto state = evan::XrHandTracker::mapJointLocations(locations);
@@ -131,8 +129,8 @@ namespace xider::tests
 	TEST(HandTrackerTest, NullLocationsKeepsEmptyState)
 	{
 		XrHandJointLocationsEXT locations { XR_TYPE_HAND_JOINT_LOCATIONS_EXT };
-		locations.isActive = XR_TRUE;
-		locations.jointCount = XR_HAND_JOINT_COUNT_EXT;
+		locations.isActive		 = XR_TRUE;
+		locations.jointCount	 = XR_HAND_JOINT_COUNT_EXT;
 		locations.jointLocations = nullptr;
 
 		const auto state = evan::XrHandTracker::mapJointLocations(locations);

@@ -111,7 +111,8 @@ void evan::IXrPlatform::processSessionStateChangedEvent(
 				this->getLogger().error() << "Failed to begin session";
 				break;
 			}
-			// Marks the session running and restores the AR preference (AR-106).
+			// Marks the session running and restores the AR preference
+			// (AR-106).
 			xrDeviceBackend.onSessionBegan();
 			break;
 		}

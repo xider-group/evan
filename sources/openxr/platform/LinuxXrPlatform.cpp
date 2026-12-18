@@ -45,16 +45,15 @@ std::vector<std::string>
 		return baseline;
 	}
 
-	for (const auto name:
-		 XrExtensions::extensionsForFeatures(features)) {
+	for (const auto name: XrExtensions::extensionsForFeatures(features)) {
 		if (!XrExtensions::isExtensionSupported(available, name)) {
 			this->getLogger().info() << "OpenXR AR extension " << name
 									 << " is not available; skipping.";
 		}
 	}
 
-	return XrExtensions::composeRequiredInstanceExtensions(
-		baseline, true, features, available);
+	return XrExtensions::composeRequiredInstanceExtensions(baseline, true,
+														   features, available);
 }
 
 const XrBaseInStructure *evan::LinuxXrPlatform::getInstanceCreateInfo() const

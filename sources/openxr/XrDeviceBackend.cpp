@@ -143,15 +143,15 @@ evan::Error
 	_predictedDisplayTime = frameState.predictedDisplayTime;
 	if (_handTracker->isRunning()) {
 		(void)_handTracker->sample(_predictedDisplayTime);
-		const bool left  = _handTracker->getLeftHand().active;
+		const bool left	 = _handTracker->getLeftHand().active;
 		const bool right = _handTracker->getRightHand().active;
 		if (!_handTrackingLogged || left != _loggedLeftHandActive
 			|| right != _loggedRightHandActive) {
 			this->getLogger().info()
 				<< "Hand tracking: left=" << (left ? "active" : "inactive")
 				<< " right=" << (right ? "active" : "inactive");
-			_handTrackingLogged   = true;
-			_loggedLeftHandActive = left;
+			_handTrackingLogged	   = true;
+			_loggedLeftHandActive  = left;
 			_loggedRightHandActive = right;
 		}
 	}
