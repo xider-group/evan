@@ -36,6 +36,7 @@ set(TEST_SOURCES
     sources/test_instance_transforms.cpp
     sources/test_multiview.cpp
     sources/test_object_registry.cpp
+    sources/test_android_cache_directory.cpp
 )
 
 if(BUILD_DEBUG_RENDERER)

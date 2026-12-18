@@ -7,6 +7,8 @@
 
 #include "evan/android/platform/AndroidNativePlatform.hpp"
 
+#include "evan/android/AndroidCacheDirectory.hpp"
+
 #include <android/input.h>
 #include <android_native_app_glue.h>
 
@@ -232,7 +234,8 @@ namespace
 			|| app->activity->internalDataPath == nullptr) {
 			return {};
 		}
-		return std::filesystem::path(app->activity->internalDataPath);
+		return evan::android::composeStorageDirectoryPath(
+			app->activity->internalDataPath);
 	}
 }	 // namespace
 
@@ -349,12 +352,7 @@ std::vector<std::shared_ptr<utility::event::Event>>
 
 std::filesystem::path evan::AndroidNativePlatform::getCacheRoot() const
 {
-	const struct android_app *app = application();
-	if (app == nullptr || app->activity == nullptr
-		|| app->activity->internalDataPath == nullptr) {
-		return {};
-	}
-	return std::filesystem::path(app->activity->internalDataPath);
+	return cacheRootOf(application());
 }
 
 void evan::AndroidNativePlatform::handleAppCommand(std::int32_t command)
