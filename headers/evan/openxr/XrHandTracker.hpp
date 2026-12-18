@@ -25,12 +25,15 @@ namespace evan
 	/**
 	 * @brief Hand-joint tracking subsystem built on XR_EXT_hand_tracking.
 	 *
-	 * Owns one OpenXR hand tracker per hand and a LOCAL reference space, so
-	 * joint poses are reported in LOCAL space. It is independent from AR and
-	 * passthrough: the backend starts and stops it with the OpenXR session.
+	 * Owns one OpenXR hand tracker per hand. Joint poses are reported in the
+	 * reference space passed to sample(), which is the backend reference
+	 * space, so they share the frame of the action poses. The subsystem is
+	 * independent from AR and passthrough: the backend starts and stops it
+	 * with the OpenXR session.
 	 *
 	 * The raw joint data is exposed as Joint (pose + radius) in HandState;
-	 * mapping it into the existing action-based hand API is AR-202.
+	 * XrHandsMotionActions derives aim/grip poses from it when a hand is the
+	 * input source (AR-202).
 	 */
 	class XrHandTracker:
 		protected utility::logging::Loggable<XrHandTracker,
@@ -49,7 +52,8 @@ namespace evan
 		 * @brief State of one hand joint.
 		 */
 		struct Joint {
-			utility::graphic::PoseF pose; /**< Joint pose in LOCAL space. */
+			utility::graphic::PoseF pose; /**< Joint pose in the reference space
+											 passed to sample(). */
 			float radius = 0.0f;		  /**< Joint radius, in meters. */
 			bool tracked = false;		  /**< True when position and
 											 orientation are valid. */
@@ -99,7 +103,7 @@ namespace evan
 		[[nodiscard]] bool isSupported() const noexcept;
 
 		/**
-		 * @brief Creates the LOCAL space and one hand tracker per hand.
+		 * @brief Creates one hand tracker per hand.
 		 *
 		 * Idempotent: calling start() while running returns Error::Ok.
 		 *
@@ -109,7 +113,7 @@ namespace evan
 		Error start();
 
 		/**
-		 * @brief Destroys the hand trackers and the LOCAL space.
+		 * @brief Destroys the hand trackers.
 		 *
 		 * Idempotent: calling stop() while stopped returns Error::Ok.
 		 *
@@ -125,16 +129,20 @@ namespace evan
 		[[nodiscard]] bool isRunning() const noexcept;
 
 		/**
-		 * @brief Samples both hands at @p displayTime in LOCAL space.
+		 * @brief Samples both hands at @p displayTime relative to @p baseSpace.
 		 *
 		 * Calls xrLocateHandJointsEXT() for each hand and stores the result so
 		 * getHand() returns the joints of this frame. A hand that cannot be
 		 * located is cleared to an inactive state.
 		 *
 		 * @param displayTime Predicted display time of the frame.
-		 * @return Error::Ok on success, Error::NotReady when not running.
+		 * @param baseSpace Reference space the joint poses are expressed in;
+		 * the backend passes its own reference space so joints share the frame
+		 * of the action poses.
+		 * @return Error::Ok on success, Error::NotReady when not running or
+		 * @p baseSpace is null.
 		 */
-		Error sample(XrTime displayTime);
+		Error sample(XrTime displayTime, XrSpace baseSpace);
 
 		/**
 		 * @brief State of one hand from the last sample().
@@ -166,7 +174,8 @@ namespace evan
 		 *
 		 * @param locations The joint locations returned by
 		 * xrLocateHandJointsEXT().
-		 * @return The mapped state: per-joint pose and radius in LOCAL space.
+		 * @return The mapped state: per-joint pose and radius in the caller's
+		 * reference space.
 		 */
 		[[nodiscard]] static HandState
 			mapJointLocations(const XrHandJointLocationsEXT &locations);
@@ -195,13 +204,6 @@ namespace evan
 													XR_NULL_HANDLE };
 
 		/**
-		 * @brief LOCAL reference space the joints are located in.
-		 *
-		 * XR_NULL_HANDLE while stopped; created by start().
-		 */
-		XrSpace _localSpace = XR_NULL_HANDLE;
-
-		/**
 		 * @brief Last sampled state for each hand, indexed by Hand.
 		 */
 		std::array<HandState, 2> _hands {};
@@ -212,7 +214,7 @@ namespace evan
 		bool _deviceSupportsHandTracking = false;
 
 		/**
-		 * @brief Whether the trackers and the LOCAL space are alive.
+		 * @brief Whether the hand trackers are alive.
 		 */
 		bool _running = false;
 	};

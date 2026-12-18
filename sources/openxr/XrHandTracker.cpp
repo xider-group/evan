@@ -38,22 +38,6 @@ evan::Error evan::XrHandTracker::start()
 		return Error::Unsupported;
 	}
 
-	if (_localSpace == XR_NULL_HANDLE) {
-		XrReferenceSpaceCreateInfo spaceInfo {
-			XR_TYPE_REFERENCE_SPACE_CREATE_INFO
-		};
-		spaceInfo.referenceSpaceType   = XR_REFERENCE_SPACE_TYPE_LOCAL;
-		spaceInfo.poseInReferenceSpace = { { 0.0f, 0.0f, 0.0f, 1.0f },
-										   { 0.0f, 0.0f, 0.0f } };
-		const XrResult result =
-			xrCreateReferenceSpace(_session, &spaceInfo, &_localSpace);
-		if (result != XR_SUCCESS) {
-			this->getLogger().error()
-				<< "Failed to create hand tracking local space: " << result;
-			return mapXrResult(result);
-		}
-	}
-
 	for (std::size_t i = 0; i < _trackers.size(); ++i) {
 		if (_trackers[i] != XR_NULL_HANDLE) {
 			continue;
@@ -85,10 +69,6 @@ evan::Error evan::XrHandTracker::stop()
 			tracker = XR_NULL_HANDLE;
 		}
 	}
-	if (_localSpace != XR_NULL_HANDLE) {
-		xrDestroySpace(_localSpace);
-		_localSpace = XR_NULL_HANDLE;
-	}
 
 	_hands	 = {};
 	_running = false;
@@ -101,9 +81,9 @@ bool evan::XrHandTracker::isRunning() const noexcept
 	return _running;
 }
 
-evan::Error evan::XrHandTracker::sample(XrTime displayTime)
+evan::Error evan::XrHandTracker::sample(XrTime displayTime, XrSpace baseSpace)
 {
-	if (!_running) {
+	if (!_running || baseSpace == XR_NULL_HANDLE) {
 		return Error::NotReady;
 	}
 
@@ -118,7 +98,7 @@ evan::Error evan::XrHandTracker::sample(XrTime displayTime)
 		XrHandJointsLocateInfoEXT locateInfo {
 			XR_TYPE_HAND_JOINTS_LOCATE_INFO_EXT
 		};
-		locateInfo.baseSpace = _localSpace;
+		locateInfo.baseSpace = baseSpace;
 		locateInfo.time		 = displayTime;
 
 		XrHandJointLocationsEXT joints { XR_TYPE_HAND_JOINT_LOCATIONS_EXT };

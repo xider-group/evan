@@ -142,7 +142,7 @@ evan::Error
 	}
 	_predictedDisplayTime = frameState.predictedDisplayTime;
 	if (_handTracker->isRunning()) {
-		(void)_handTracker->sample(_predictedDisplayTime);
+		_handTracker->sample(_predictedDisplayTime, _space);
 		const bool left	 = _handTracker->getLeftHand().active;
 		const bool right = _handTracker->getRightHand().active;
 		if (!_handTrackingLogged || left != _loggedLeftHandActive
