@@ -69,6 +69,9 @@ evan::XrDeviceBackend::XrDeviceBackend(const IPlatform &platform)
 			_session, _instanceFunctions.passthrough);
 	}
 
+	_handTracker = std::make_unique<XrHandTracker>(
+		_session, _instanceFunctions.handTracking, _systemSupportsHandTracking);
+
 	this->createVisualizedSpace();
 
 	_handActionSubactionPath[LEFT_HAND_INDEX] =
@@ -89,6 +92,10 @@ evan::XrDeviceBackend::~XrDeviceBackend()
 		this->getLogger().info() << "Destroying Vulkan device";
 		vkDestroyDevice(_device, nullptr);
 	}
+
+	_handTracker.reset();
+	_passthrough.reset();
+
 	if (_session != XR_NULL_HANDLE) {
 		this->getLogger().info() << "Destroying OpenXR session";
 		xrDestroySession(_session);
@@ -134,6 +141,20 @@ evan::Error
 		return mapXrResult(result);
 	}
 	_predictedDisplayTime = frameState.predictedDisplayTime;
+	if (_handTracker->isRunning()) {
+		(void)_handTracker->sample(_predictedDisplayTime);
+		const bool left	 = _handTracker->getLeftHand().active;
+		const bool right = _handTracker->getRightHand().active;
+		if (!_handTrackingLogged || left != _loggedLeftHandActive
+			|| right != _loggedRightHandActive) {
+			this->getLogger().info()
+				<< "Hand tracking: left=" << (left ? "active" : "inactive")
+				<< " right=" << (right ? "active" : "inactive");
+			_handTrackingLogged	   = true;
+			_loggedLeftHandActive  = left;
+			_loggedRightHandActive = right;
+		}
+	}
 	if (frameState.shouldRender == XR_FALSE) {
 		XrCompositionLayerPassthroughFB passthroughLayer {
 			XR_TYPE_COMPOSITION_LAYER_PASSTHROUGH_FB
@@ -753,10 +774,37 @@ evan::Error evan::XrDeviceBackend::applyARPreference()
 	return Error::Ok;
 }
 
-void evan::XrDeviceBackend::onSessionRunning(bool running)
+void evan::XrDeviceBackend::onSessionBegan()
 {
-	_sessionRunning = running;
+	_sessionRunning = true;
+	if (_handTracker->isSupported()) {
+		const Error result = _handTracker->start();
+		if (result != Error::Ok) {
+			this->getLogger().warning()
+				<< "Hand tracking could not start; keeping hand action poses.";
+		}
+	}
 	(void)this->applyARPreference();
+}
+
+void evan::XrDeviceBackend::onSessionStopping()
+{
+	// Stop while the session is still valid; keep the preference so READY
+	// restarts passthrough (AR-106).
+	if (_passthrough != nullptr) {
+		const Error result = _passthrough->stop();
+		if (result != Error::Ok) {
+			this->getLogger().warning()
+				<< "Failed to stop passthrough before ending the session.";
+		}
+	}
+	_arLifecycle.setPassthroughRunning(false);
+	(void)_handTracker->stop();
+}
+
+void evan::XrDeviceBackend::onSessionEnded()
+{
+	_sessionRunning = false;
 }
 
 bool evan::XrDeviceBackend::isExtensionSupported(
@@ -832,6 +880,11 @@ evan::Error evan::XrDeviceBackend::setAREnabled(bool enabled)
 evan::XrPassthrough *evan::XrDeviceBackend::getPassthrough() noexcept
 {
 	return _passthrough.get();
+}
+
+evan::XrHandTracker *evan::XrDeviceBackend::getHandTracker() noexcept
+{
+	return _handTracker.get();
 }
 
 evan::Error
@@ -944,13 +997,23 @@ void evan::XrDeviceBackend::getSystem()
 		return;
 	}
 
+	XrSystemHandTrackingPropertiesEXT handTrackingProperties {
+		XR_TYPE_SYSTEM_HAND_TRACKING_PROPERTIES_EXT
+	};
+	const bool queryHandTracking = _instanceFunctions.hasHandTracking();
+
 	XrSystemPassthroughProperties2FB passthroughProperties {
 		XR_TYPE_SYSTEM_PASSTHROUGH_PROPERTIES2_FB
 	};
 	const bool queryPassthrough = _instanceFunctions.hasPassthrough();
 
 	XrSystemProperties properties { XR_TYPE_SYSTEM_PROPERTIES };
-	if (queryPassthrough) {
+	if (queryHandTracking && queryPassthrough) {
+		handTrackingProperties.next = &passthroughProperties;
+		properties.next				= &handTrackingProperties;
+	} else if (queryHandTracking) {
+		properties.next = &handTrackingProperties;
+	} else if (queryPassthrough) {
 		properties.next = &passthroughProperties;
 	}
 
@@ -958,7 +1021,8 @@ void evan::XrDeviceBackend::getSystem()
 	if (result != XR_SUCCESS) {
 		this->getLogger().warning()
 			<< "Failed to get OpenXR system properties.";
-		_systemSupportsPassthrough = false;
+		_systemSupportsPassthrough	= false;
+		_systemSupportsHandTracking = false;
 		return;
 	}
 
@@ -966,10 +1030,14 @@ void evan::XrDeviceBackend::getSystem()
 		&& (passthroughProperties.capabilities
 			& XR_PASSTHROUGH_CAPABILITY_BIT_FB)
 			!= 0;
+	_systemSupportsHandTracking = queryHandTracking
+		&& (handTrackingProperties.supportsHandTracking == XR_TRUE);
 
 	this->getLogger().info() << "OpenXR system: " << properties.systemName;
 	this->getLogger().info() << "Passthrough support: "
 							 << (_systemSupportsPassthrough ? "yes" : "no");
+	this->getLogger().info() << "Hand tracking support: "
+							 << (_systemSupportsHandTracking ? "yes" : "no");
 }
 
 void evan::XrDeviceBackend::createSession()

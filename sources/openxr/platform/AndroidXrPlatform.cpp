@@ -55,7 +55,14 @@ std::vector<std::string>
 #endif
 	};
 
-	if (!_options.enableArExtensions) {
+	ArFeature features = ArFeature::None;
+	if (_options.enableArExtensions) {
+		features = _options.minimumArFeatures;
+	}
+	if (_options.enableHandTracking) {
+		features = features | ArFeature::HandTracking;
+	}
+	if (features == ArFeature::None) {
 		return baseline;
 	}
 
@@ -67,16 +74,15 @@ std::vector<std::string>
 		return baseline;
 	}
 
-	for (const auto name:
-		 XrExtensions::extensionsForFeatures(_options.minimumArFeatures)) {
+	for (const auto name: XrExtensions::extensionsForFeatures(features)) {
 		if (!XrExtensions::isExtensionSupported(available, name)) {
 			this->getLogger().info() << "OpenXR AR extension " << name
 									 << " is not available; skipping.";
 		}
 	}
 
-	return XrExtensions::composeRequiredInstanceExtensions(
-		baseline, true, _options.minimumArFeatures, available);
+	return XrExtensions::composeRequiredInstanceExtensions(baseline, true,
+														   features, available);
 }
 
 std::vector<std::shared_ptr<utility::event::Event>>

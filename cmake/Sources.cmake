@@ -56,6 +56,7 @@ set(EVAN_SOURCES_OPENXR
     sources/openxr/platform/LinuxXrPlatform.cpp
     sources/openxr/XrExtensions.cpp
     sources/openxr/ARLifecycle.cpp
+    sources/openxr/XrHandTracker.cpp
 )
 
 set(EVAN_SOURCES_OPENXR_ANDROID
