@@ -111,19 +111,19 @@ void evan::IXrPlatform::processSessionStateChangedEvent(
 				this->getLogger().error() << "Failed to begin session";
 				break;
 			}
-			// Sets the session flag and restores the AR preference (AR-106).
-			xrDeviceBackend.onSessionRunning(true);
+			// Marks the session running and restores the AR preference (AR-106).
+			xrDeviceBackend.onSessionBegan();
 			break;
 		}
 		case XR_SESSION_STATE_STOPPING:
-			// Stop passthrough while the session still accepts passthrough
-			// calls, then end the session.
-			xrDeviceBackend.applyARPreference();
+			// Stop passthrough and hand tracking while the session still
+			// accepts calls, then end the session.
+			xrDeviceBackend.onSessionStopping();
 			if (xrEndSession(xrDeviceBackend._session) != XR_SUCCESS) {
 				this->getLogger().error() << "Failed to end session";
 				break;
 			}
-			xrDeviceBackend.onSessionRunning(false);
+			xrDeviceBackend.onSessionEnded();
 			break;
 		case XR_SESSION_STATE_EXITING:
 			_shouldClose = true;

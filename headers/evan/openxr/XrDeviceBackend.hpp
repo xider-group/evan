@@ -11,6 +11,7 @@
 #include "evan/openxr/IXrPlatform.hpp"
 #include "evan/openxr/OpenXrOptions.hpp"
 #include "evan/openxr/XrExtensions.hpp"
+#include "evan/openxr/XrHandTracker.hpp"
 #include "evan/openxr/XrManageActions.hpp"
 #include "evan/openxr/XrPassthrough.hpp"
 
@@ -485,6 +486,16 @@ namespace evan
 		[[nodiscard]] XrPassthrough *getPassthrough() noexcept;
 
 		/**
+		 * @brief The hand tracker subsystem owned by this backend.
+		 *
+		 * Always created by the constructor; use isSupported() on it to know
+		 * whether the runtime and the device can track hands.
+		 *
+		 * @return The subsystem, never null.
+		 */
+		[[nodiscard]] XrHandTracker *getHandTracker() noexcept;
+
+		/**
 		 * @brief Sets the environment blend mode for the OpenXR system.
 		 *
 		 * @param mode The desired environment blend mode to set for the
@@ -538,15 +549,25 @@ namespace evan
 		Error applyARPreference();
 
 		/**
-		 * @brief Records a session running-state change and applies AR.
+		 * @brief Called after xrBeginSession() succeeded (READY).
 		 *
-		 * Centralises the write of the session flag and the AR preference
-		 * application so READY and STOPPING cannot get the order wrong.
-		 *
-		 * @param running True once xrBeginSession() succeeded, false once
-		 * xrEndSession() returned.
+		 * Marks the session running, starts hand tracking when supported and
+		 * restores the saved AR preference.
 		 */
-		void onSessionRunning(bool running);
+		void onSessionBegan();
+
+		/**
+		 * @brief Called before xrEndSession() (STOPPING).
+		 *
+		 * Stops passthrough and hand tracking while the session is still
+		 * valid. The AR preference is kept for the next READY.
+		 */
+		void onSessionStopping();
+
+		/**
+		 * @brief Called after xrEndSession() returned.
+		 */
+		void onSessionEnded();
 
 		protected:
 		/**
@@ -840,6 +861,24 @@ namespace evan
 		 * @brief The OpenXR passthrough interface for AR functionality.
 		 */
 		std::unique_ptr<XrPassthrough> _passthrough;
+
+		/**
+		 * @brief Whether the runtime reports hand tracking hardware support.
+		 */
+		bool _systemSupportsHandTracking = false;
+
+		/**
+		 * @brief The OpenXR hand tracker interface for hand tracking
+		 * functionality.
+		 */
+		std::unique_ptr<XrHandTracker> _handTracker;
+
+		/**
+		 * @brief Hand activity last logged by preprocessFrame().
+		 */
+		bool _handTrackingLogged = false;
+		bool _loggedLeftHandActive = false;
+		bool _loggedRightHandActive = false;
 
 		/**
 		 * @brief Preferred and actual AR state.
